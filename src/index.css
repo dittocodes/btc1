@@ -1,0 +1,201 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* BengaluruTech Community — Electric Purple Design System */
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 6%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 6%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 6%;
+
+    /* Electric Purple */
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 258 90% 66%;
+    --primary-deep: 263 70% 18%;
+    --primary-darker: 264 78% 9%;
+
+    --secondary: 250 100% 97%;
+    --secondary-foreground: 263 70% 24%;
+
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+
+    --accent: 258 90% 66%;
+    --accent-foreground: 0 0% 100%;
+
+    --violet: 258 90% 66%;
+    --indigo: 239 84% 67%;
+    --pink: 330 81% 60%;
+    --emerald: 160 84% 30%;
+    --teal: 173 80% 36%;
+    --cyan: 191 91% 36%;
+    --navy: 215 53% 24%;
+    --amber: 32 95% 44%;
+    --amber-soft: 48 96% 89%;
+    --slate: 215 25% 35%;
+
+    /* Type semantics */
+    --type-job: 160 84% 30%;
+    --type-internship: 239 84% 67%;
+    --type-collab: 173 80% 36%;
+    --type-freelance: 32 95% 44%;
+    --type-fund: 215 53% 24%;
+    --type-mentor: 258 90% 66%;
+    --type-marketplace: 191 91% 36%;
+    --type-forum: 215 25% 35%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 160 84% 30%;
+    --warning: 32 95% 44%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 262 83% 58%;
+
+    --radius: 0.875rem;
+
+    /* Gradients */
+    --gradient-hero: radial-gradient(ellipse at top, hsl(263 70% 18%) 0%, hsl(264 78% 7%) 60%, hsl(264 80% 4%) 100%);
+    --gradient-mesh: linear-gradient(135deg, hsl(262 83% 58% / 0.4), hsl(239 84% 67% / 0.4), hsl(258 90% 66% / 0.4));
+    --gradient-purple: linear-gradient(135deg, hsl(262 83% 58%), hsl(258 90% 66%));
+    --gradient-demo: linear-gradient(135deg, hsl(263 70% 18%) 0%, hsl(263 70% 30%) 100%);
+    --gradient-stats: linear-gradient(180deg, hsl(264 78% 12%) 0%, hsl(263 70% 18%) 100%);
+    --gradient-cover: linear-gradient(135deg, hsl(262 83% 58%) 0%, hsl(330 81% 60%) 100%);
+    --gradient-fund: linear-gradient(135deg, hsl(215 53% 24%) 0%, hsl(263 70% 18%) 100%);
+
+    /* Shadows */
+    --shadow-glow: 0 0 60px hsl(262 83% 58% / 0.5);
+    --shadow-card: 0 4px 24px -8px hsl(262 83% 58% / 0.15);
+    --shadow-card-hover: 0 16px 48px -12px hsl(262 83% 58% / 0.35);
+    --shadow-button: 0 8px 24px -8px hsl(262 83% 58% / 0.5);
+    --shadow-soft: 0 1px 3px hsl(220 13% 50% / 0.08), 0 1px 2px hsl(220 13% 50% / 0.06);
+
+    /* Transitions */
+    --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 6%;
+    --sidebar-primary: 262 83% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 250 100% 97%;
+    --sidebar-accent-foreground: 263 70% 24%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 262 83% 58%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+}
+
+@layer utilities {
+  .bg-gradient-hero { background: var(--gradient-hero); }
+  .bg-gradient-purple { background: var(--gradient-purple); }
+  .bg-gradient-demo { background: var(--gradient-demo); }
+  .bg-gradient-stats { background: var(--gradient-stats); }
+  .bg-gradient-cover { background: var(--gradient-cover); }
+  .bg-gradient-fund { background: var(--gradient-fund); }
+  .text-gradient-purple {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-glow)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glass {
+    background: hsl(262 83% 58% / 0.18);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid hsl(0 0% 100% / 0.12);
+  }
+  .glass-light {
+    background: hsl(0 0% 100% / 0.7);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid hsl(220 13% 91%);
+  }
+  .shadow-glow { box-shadow: var(--shadow-glow); }
+  .shadow-card { box-shadow: var(--shadow-card); }
+  .shadow-card-hover { box-shadow: var(--shadow-card-hover); }
+  .shadow-button { box-shadow: var(--shadow-button); }
+  .shadow-soft { box-shadow: var(--shadow-soft); }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { scrollbar-width: none; }
+}
+
+@layer components {
+  .container-narrow { @apply max-w-6xl mx-auto px-6; }
+  .container-wide { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
+  .btc-section { @apply py-16 md:py-20; }
+  .btc-card {
+    @apply bg-white border border-zinc-200 rounded-xl p-5 shadow-sm hover:shadow-md hover:border-violet-200 transition-all duration-200;
+  }
+  .btc-btn-primary {
+    @apply bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-lg px-5 py-2.5 transition-colors duration-150 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2;
+  }
+  .btc-btn-secondary {
+    @apply bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-medium rounded-lg px-5 py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2;
+  }
+  .btc-btn-ghost {
+    @apply hover:bg-violet-50 text-violet-600 font-medium rounded-lg px-4 py-2 transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2;
+  }
+  .btc-btn-destructive {
+    @apply bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg px-5 py-2.5 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2;
+  }
+  .btc-input {
+    @apply border border-zinc-300 rounded-lg px-3.5 py-2.5 text-sm focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none transition-all bg-white placeholder:text-zinc-400 w-full;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html.lenis {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+.text-clip-image {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}

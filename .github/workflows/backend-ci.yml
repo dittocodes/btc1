@@ -1,0 +1,39 @@
+name: backend-ci
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          cd backend
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Lint import
+        run: |
+          cd backend
+          python -c "import app.main"
+      - name: Pytest
+        run: |
+          cd backend
+          python -m pytest tests/ -q
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_USER: root
+          MYSQL_PASSWORD: ""
+          MYSQL_DB: BTC
+          JWT_SECRET: ci-test-secret
+          REDIS_URL: redis://127.0.0.1:6379/0
