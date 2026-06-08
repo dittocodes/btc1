@@ -66,12 +66,16 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
 
   return (
     <header
-      className="fixed top-0 z-50 w-full"
-      style={{
-        background: "rgba(0,0,0,0.4)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-      }}
+      className={`fixed top-0 z-50 w-full ${
+        open ? "bg-zinc-950" : "bg-zinc-950 md:bg-black/40 md:backdrop-blur-xl"
+      }`}
+      style={
+        open
+          ? undefined
+          : {
+              WebkitBackdropFilter: "blur(20px)",
+            }
+      }
     >
       <nav className="container-narrow relative flex h-[52px] items-center justify-between md:h-14">
         <Link
@@ -140,11 +144,12 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
+            initial={{ y: -8 }}
+            animate={{ y: 0 }}
+            exit={{ y: -8 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-0 z-50 flex flex-col bg-zinc-950 md:hidden"
+            className="fixed inset-0 z-[60] flex flex-col bg-zinc-950 md:hidden"
+            style={{ backgroundColor: "#09090b" }}
           >
             <div className="flex h-[52px] items-center justify-end px-4">
               <button
