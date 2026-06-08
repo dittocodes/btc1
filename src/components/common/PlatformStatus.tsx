@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { api } from "@/api/client";
-import { hasAuthToken, isDemoMode } from "@/lib/demoMode";
+import { hasAuthToken } from "@/lib/demoMode";
+import { hasPreviewAccess } from "@/lib/previewAccess";
 
 export function PlatformStatus() {
   const [apiOk, setApiOk] = useState(true);
-  const showDemo = isDemoMode && !hasAuthToken();
+  const showDemo = hasPreviewAccess() && !hasAuthToken();
 
   useEffect(() => {
     api.get<{ status?: string }>("/health")

@@ -51,6 +51,11 @@ export default function Register() {
   const [liLoading, setLiLoading] = useState(false);
   const [ghLoading, setGhLoading] = useState(false);
   const [interests, setInterests] = useState<string[]>([]);
+  const [emailOtp, setEmailOtp] = useState("");
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(false);
+  const [otpDevCode, setOtpDevCode] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -70,9 +75,52 @@ export default function Register() {
   const next = () => setStep((s) => Math.min(STEPS.length - 1, s + 1));
   const back = () => setStep((s) => Math.max(0, s - 1));
 
+  const sendEmailCode = async () => {
+    const trimmed = email.trim();
+    if (!trimmed.includes("@")) {
+      toast.error("Enter a valid email first.");
+      return;
+    }
+    setOtpSending(true);
+    setOtpDevCode(null);
+    try {
+      const res = await registrationApi.sendOtp(trimmed);
+      setEmailVerified(false);
+      if (res.dev_code) {
+        setOtpDevCode(res.dev_code);
+        toast.message("Dev mode", { description: `Verification code: ${res.dev_code}` });
+      } else {
+        toast.success("Verification code sent to your inbox");
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not send code");
+    } finally {
+      setOtpSending(false);
+    }
+  };
+
+  const verifyEmailCode = async () => {
+    const trimmed = email.trim();
+    if (!trimmed.includes("@") || emailOtp.trim().length < 4) {
+      toast.error("Enter your email and the 6-digit code.");
+      return;
+    }
+    setOtpVerifying(true);
+    try {
+      await registrationApi.verifyOtp(trimmed, emailOtp.trim());
+      setEmailVerified(true);
+      toast.success("Email verified");
+    } catch (e) {
+      setEmailVerified(false);
+      toast.error(e instanceof Error ? e.message : "Invalid code");
+    } finally {
+      setOtpVerifying(false);
+    }
+  };
+
   const canNext = () => {
     if (step === 0) return !!role;
-    if (step === 1) return name.length > 1 && email.includes("@");
+    if (step === 1) return name.length > 1 && email.includes("@") && emailVerified;
     if (step === 2) return bio.length > 10;
     if (step === 4) return interests.length >= 2;
     return true;
@@ -82,6 +130,7 @@ export default function Register() {
     !!role &&
     name.trim().length > 1 &&
     email.trim().includes("@") &&
+    emailVerified &&
     bio.length > 10 &&
     interests.length >= 2;
 
@@ -195,7 +244,60 @@ export default function Register() {
                     </div>
                     <div>
                       <Label className="text-white/80">Email</Label>
-                      <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5 bg-white/5 border-white/15 text-white placeholder:text-white/40" placeholder="you@startup.in" />
+                      <Input
+                        type="email"
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          setEmailVerified(false);
+                          setEmailOtp("");
+                          setOtpDevCode(null);
+                        }}
+                        className="mt-1.5 bg-white/5 border-white/15 text-white placeholder:text-white/40"
+                        placeholder="you@startup.in"
+                      />
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <Label className="text-white/80">Verify email</Label>
+                        {emailVerified ? (
+                          <span className="text-xs font-semibold text-emerald-400">Verified</span>
+                        ) : (
+                          <span className="text-xs text-white/50">Required before submit</span>
+                        )}
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="border-white/20 text-white hover:bg-white/10"
+                        disabled={otpSending || !email.includes("@")}
+                        onClick={() => void sendEmailCode()}
+                      >
+                        {otpSending ? <CircleNotch className="h-4 w-4 animate-spin" /> : null}
+                        {otpSending ? "Sending…" : "Send verification code"}
+                      </Button>
+                      {otpDevCode && !emailVerified && (
+                        <p className="text-xs text-violet-300">Dev code: {otpDevCode}</p>
+                      )}
+                      <div className="flex gap-2">
+                        <Input
+                          value={emailOtp}
+                          onChange={(e) => setEmailOtp(e.target.value)}
+                          inputMode="numeric"
+                          placeholder="6-digit code"
+                          className="bg-white/5 border-white/15 text-white placeholder:text-white/40"
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="shrink-0 bg-violet-600 hover:bg-violet-700"
+                          disabled={otpVerifying || emailOtp.trim().length < 4}
+                          onClick={() => void verifyEmailCode()}
+                        >
+                          {otpVerifying ? "…" : "Verify"}
+                        </Button>
+                      </div>
                     </div>
                     <div>
                       <Label className="text-white/80">Location</Label>

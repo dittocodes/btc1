@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView, animate } from "framer-motion";
 import { UsersThree, Rocket, CalendarBlank, CurrencyInr } from "@phosphor-icons/react";
+import { AnimatedStat } from "@/components/landing/AnimatedStat";
 
 const stats = [
   { icon: UsersThree, value: 12847, suffix: "+", label: "Members" },
@@ -8,32 +7,6 @@ const stats = [
   { icon: CalendarBlank, value: 247, label: "Events" },
   { icon: CurrencyInr, value: 87, prefix: "₹", suffix: "Cr+", label: "Facilitated" },
 ];
-
-function AnimatedStat({ value, prefix = "", suffix = "" }: { value: number; prefix?: string; suffix?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.3 });
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    const controls = animate(0, value, {
-      duration: 1.8,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (v) => setDisplay(Math.round(v)),
-    });
-    return () => controls.stop();
-  }, [inView, value]);
-
-  const formatted = value >= 1000 ? display.toLocaleString("en-IN") : String(display);
-
-  return (
-    <span ref={ref} className="tabular-nums">
-      {prefix}
-      {formatted}
-      {suffix}
-    </span>
-  );
-}
 
 const StatsBar = () => {
   return (

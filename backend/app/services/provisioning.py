@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+import logging
 import secrets
-from datetime import datetime, timezone
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,11 +11,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.models import JsonRecord, User
 from app.profile_service import sync_user_profile_row
-from app.redis_store import redis_set_json
 from app.security import hash_password
+from app.setup_tokens import store_setup_token
 from app.tasks import send_email
 
-SETUP_TOKEN_TTL_SEC = 72 * 3600
+logger = logging.getLogger(__name__)
 
 
 def _unique_slug(base: str, existing: set[str]) -> str:
@@ -88,24 +88,46 @@ async def provision_user_from_approval(
     await sync_user_profile_row(db, user, payload)
 
     token = secrets.token_urlsafe(32)
-    await redis_set_json(
-        f"btc:setup:{token}",
-        {"user_id": user.id, "email": email},
-        SETUP_TOKEN_TTL_SEC,
-    )
+    await store_setup_token(db, token=token, user_id=user.id, email=email)
 
-    setup_url = f"{settings.FRONTEND_URL.rstrip('/')}/set-password?token={token}"
-    await send_email(
-        to_email=email,
-        subject="You're approved — set your BengaluruTech password",
-        text_body=f"Welcome to BengaluruTech. Set your password here: {setup_url}",
-        html_body=f"""<p>Hi {name},</p>
+    return user, token
+
+
+async def send_setup_invite_email(*, name: str, email: str, token: str) -> None:
+    setup_url = f"{settings.email_site_url}/set-password?token={token}"
+    try:
+        await send_email(
+            to_email=email,
+            subject="You're approved — set your BengaluruTech password",
+            text_body=f"Welcome to BengaluruTech. Set your password here: {setup_url}",
+            html_body=f"""<p>Hi {name},</p>
 <p>Your community application was approved. Click below to set your password and sign in.</p>
 <p><a href="{setup_url}">Set your password</a></p>
 <p>This link expires in 72 hours.</p>""",
-    )
+        )
+    except Exception:
+        if settings.DEBUG:
+            logger.warning(
+                "Setup email not sent for %s — link (dev): %s",
+                email,
+                setup_url,
+            )
+        else:
+            raise
 
-    return user, token
+
+async def resend_setup_invite(db: AsyncSession, user: User) -> str:
+    """Issue a fresh set-password link for a provisioned member who has not activated yet."""
+    if user.status != "pending":
+        raise ValueError("This member has already signed in and set their password.")
+
+    email = (user.email or "").strip().lower()
+    if not email:
+        raise ValueError("Member has no email on file.")
+
+    token = secrets.token_urlsafe(32)
+    await store_setup_token(db, token=token, user_id=user.id, email=email)
+    return token
 
 
 async def send_rejection_email(row: JsonRecord, reason: str | None = None) -> None:

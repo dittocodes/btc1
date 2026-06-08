@@ -22,6 +22,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         settings.FRONTEND_URL,
+        settings.PUBLIC_SITE_URL,
+        "https://bengalurutechcommunity.com",
+        "https://www.bengalurutechcommunity.com",
         "https://bengalurutechcommunity.in",
         "https://www.bengalurutechcommunity.in",
         "http://localhost:5173",

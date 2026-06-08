@@ -24,14 +24,16 @@ interface FloatingSymbol {
 }
 
 interface IntroLoaderProps {
-  onComplete: () => void;
+  canExit: boolean;
+  onAnimationExitReady: () => void;
 }
 
-export function IntroLoader({ onComplete }: IntroLoaderProps) {
+export function IntroLoader({ canExit, onAnimationExitReady }: IntroLoaderProps) {
   const [phase, setPhase] = useState<"scatter" | "converge" | "btc" | "wordmark" | "exit">("scatter");
   const [visible, setVisible] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const completedRef = useRef(false);
+  const wordmarkReachedRef = useRef(false);
 
   const [symbols] = useState<FloatingSymbol[]>(() =>
     TECH_SYMBOLS.map((symbol, i) => ({
@@ -50,28 +52,34 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       setVisible(false);
-      onComplete();
+      onAnimationExitReady();
       return;
     }
 
     const t1 = setTimeout(() => setPhase("converge"), 1200);
     const t2 = setTimeout(() => setPhase("btc"), 2000);
-    const t3 = setTimeout(() => setPhase("wordmark"), 2600);
-    const t4 = setTimeout(() => setPhase("exit"), 3400);
+    const t3 = setTimeout(() => {
+      wordmarkReachedRef.current = true;
+      setPhase("wordmark");
+    }, 2600);
 
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
-      clearTimeout(t4);
     };
-  }, [onComplete]);
+  }, [onAnimationExitReady]);
+
+  useEffect(() => {
+    if (!canExit || !wordmarkReachedRef.current || phase === "exit") return;
+    setPhase("exit");
+  }, [canExit, phase]);
 
   const handleExitComplete = () => {
     if (completedRef.current) return;
     completedRef.current = true;
     setVisible(false);
-    onComplete();
+    onAnimationExitReady();
   };
 
   useEffect(() => {
@@ -149,7 +157,7 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
                   }}
                   initial={{ opacity: 0, y: 60, scale: 0.3 }}
                   animate={
-                    phase === "btc" || phase === "wordmark"
+                    phase === "btc" || phase === "wordmark" || phase === "exit"
                       ? {
                           opacity: 1,
                           y: 0,
@@ -168,7 +176,7 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
               className="mt-4 overflow-hidden"
               initial={{ opacity: 0, height: 0 }}
               animate={
-                phase === "wordmark"
+                phase === "wordmark" || phase === "exit"
                   ? { opacity: 1, height: "auto", transition: { duration: 0.5, ease: "easeOut", delay: 0.2 } }
                   : {}
               }
@@ -178,7 +186,7 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
                 style={{ fontSize: "clamp(11px, 2vw, 16px)" }}
                 initial={{ opacity: 0, letterSpacing: "0.1em" }}
                 animate={
-                  phase === "wordmark"
+                  phase === "wordmark" || phase === "exit"
                     ? { opacity: 1, letterSpacing: "0.4em", transition: { duration: 0.6, ease: "easeOut", delay: 0.3 } }
                     : {}
                 }

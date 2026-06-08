@@ -215,7 +215,27 @@ LEGACY_EMAIL_ALIASES = [
 ]
 
 SEED_DOMAIN_RECORDS = [
-    ("talent", "job-1", {"id": "job-1", "title": "Founding Backend Engineer", "company": "NexaPay", "type": "job", "posterId": "u1"}),
+    (
+        "talent",
+        "job-1",
+        {
+            "id": "job-1",
+            "type": "job",
+            "title": "Founding Backend Engineer",
+            "company": "NexaPay",
+            "posterId": "u1",
+            "logo": "💸",
+            "location": "Bengaluru",
+            "remote": False,
+            "comp": "₹35-55L + 0.5-1.5%",
+            "tags": ["Go", "Postgres", "Fintech", "0→1"],
+            "desc": "Own the ledger and reconciliation system from day 1.",
+            "postedAt": "2d ago",
+            "applicants": 14,
+            "matchScore": 96,
+            "equity": "0.5-1.5%",
+        },
+    ),
     ("events", "evt-1", {"id": "evt-1", "slug": "bengaluru-fintech-meetup", "title": "Bengaluru Fintech Meetup", "hostId": "u1", "category": "Meetup", "date": "2026-06-15T18:00:00", "duration": "2 hours", "location": "Koramangala", "online": False, "cover": "var(--gradient-demo)", "emoji": "🚀", "desc": "Monthly fintech founders meetup.", "rsvpCount": 42, "capacity": 80, "price": 0}),
     ("forum_channels", "c1", {"id": "c1", "name": "general", "emoji": "💬"}),
     ("forum_threads", "t1", {"id": "t1", "channelId": "c1", "title": "Welcome to BTC", "authorId": "u1", "body": "Introduce yourself!", "upvotes": 12, "downvotes": 0, "replies": 3, "postedAt": "2d", "tags": ["welcome"], "pinned": True}),
@@ -226,4 +246,7 @@ SEED_DOMAIN_RECORDS = [
     ("notifications", "n-1", {"id": "n-1", "type": "system", "title": "Welcome", "body": "Welcome to BengaluruTech", "time": "1d", "unread": True}),
     ("cofounder_matches", "cm-1", {"id": "cm-1", "userId": "u2", "score": 94, "youBring": ["Product"], "theyBring": ["Engineering"], "sharedInterests": ["Fintech"], "status": "new"}),
     ("admin_approvals", "a-1", {"id": "a-1", "kind": "member", "status": "pending", "title": "New member application", "preview": "Demo pending approval", "submittedBy": "applicant", "submittedAt": "2026-05-19T10:00:00Z"}),
+    ("moderation_reports", "r-1", {"id": "r-1", "status": "pending", "preview": "Spam link in fundraising thread…", "reason": "Spam", "author": "user_x", "count": 3, "targetUserId": "u8"}),
+    ("moderation_reports", "r-2", {"id": "r-2", "status": "pending", "preview": "Off-topic marketplace listing…", "reason": "Off-topic", "author": "user_y", "count": 1, "targetUserId": "u8"}),
+    ("platform_settings", "platform", {"platformName": "BengaluruTech Community", "contactEmail": "hello@btc.community", "featureFlags": {"USE_API_ADMIN": True}, "emailWelcomeTemplate": "Welcome to BTC, {{name}}!"}),
 ]

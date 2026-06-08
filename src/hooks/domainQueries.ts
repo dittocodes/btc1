@@ -44,9 +44,39 @@ export function useEvent(slug: string) {
   return { event: enabled && q.data ? q.data : fallback, isLoading: enabled && q.isLoading };
 }
 
+const LISTING_TYPES = new Set<Listing["type"]>(["job", "internship", "collab", "freelance"]);
+
+function normalizeListing(raw: Partial<Listing> & { id: string }): Listing {
+  const type = LISTING_TYPES.has(raw.type as Listing["type"]) ? (raw.type as Listing["type"]) : "job";
+  return {
+    id: raw.id,
+    type,
+    title: raw.title ?? "Untitled role",
+    company: raw.company ?? "Company",
+    posterId: raw.posterId ?? "",
+    logo: raw.logo ?? "💼",
+    location: raw.location ?? "Bengaluru",
+    remote: raw.remote ?? false,
+    comp: raw.comp ?? "—",
+    tags: Array.isArray(raw.tags) ? raw.tags : [],
+    desc: raw.desc ?? "",
+    postedAt: raw.postedAt ?? "recently",
+    applicants: raw.applicants ?? 0,
+    matchScore: raw.matchScore ?? 0,
+    equity: raw.equity,
+  };
+}
+
 export function useTalentList() {
   const enabled = useApiEnabled(featureFlags.USE_API_TALENT);
-  const q = useQuery({ queryKey: ["talent"], queryFn: () => talentApi.list() as Promise<Listing[]>, enabled });
+  const q = useQuery({
+    queryKey: ["talent"],
+    queryFn: async () => {
+      const rows = (await talentApi.list()) as Array<Partial<Listing> & { id: string }>;
+      return rows.map(normalizeListing);
+    },
+    enabled,
+  });
   return { listings: enabled && q.data?.length ? q.data : mockListings, isLoading: enabled && q.isLoading };
 }
 
@@ -99,7 +129,17 @@ export function useNotificationsList() {
 export function useMentorsList() {
   const enabled = useApiEnabled(featureFlags.USE_API_MENTORSHIP);
   const q = useQuery({ queryKey: ["mentors"], queryFn: mentorsApi.list, enabled });
-  return { mentors: enabled && q.data?.length ? q.data : mockMentors, isLoading: enabled && q.isLoading };
+  return { mentors: enabled && q.data?.length ? q.data : mockMentors, isLoading: enabled && q.isLoading, refetch: q.refetch };
+}
+
+export function useMentorAvailableSlots(mentorUserId: string, dateIso: string) {
+  const enabled = useApiEnabled(featureFlags.USE_API_MENTORSHIP) && Boolean(mentorUserId && dateIso);
+  const q = useQuery({
+    queryKey: ["mentor-slots", mentorUserId, dateIso],
+    queryFn: () => mentorsApi.getAvailableSlots(mentorUserId, dateIso),
+    enabled,
+  });
+  return { data: q.data as { slots?: { label: string; start: string }[] } | undefined, isLoading: enabled && q.isLoading };
 }
 
 export function useCofounderMatches() {

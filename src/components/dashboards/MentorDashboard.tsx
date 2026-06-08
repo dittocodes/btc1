@@ -24,7 +24,7 @@ export function MentorDashboard() {
           greeting={`Hi ${user.name.split(" ")[0]}`}
           subtitle={`${m?.sessions ?? 0} sessions · ${m?.rating ?? 0}★ avg rating. Next slot: ${m?.nextSlot ?? "—"}.`}
           ctaLabel="Manage availability"
-          ctaTo="/app/settings"
+          ctaTo="/app/settings?tab=mentorship"
         />
       }
       stats={

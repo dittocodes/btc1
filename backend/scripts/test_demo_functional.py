@@ -274,6 +274,18 @@ async def main() -> None:
         # --- Mentor ---
         if mentor:
             results.append(await run_case(client, mentor, "mentor", "mentors-list", "GET", "/api/mentors", 200))
+            results.append(await run_case(client, mentor, "mentor", "mentor-availability-me", "GET", "/api/mentors/me/availability", 200))
+            results.append(
+                await run_case(
+                    client,
+                    mentor,
+                    "mentor",
+                    "mentor-available-slots",
+                    "GET",
+                    "/api/mentors/u5/available-slots?date=2026-07-15",
+                    200,
+                )
+            )
 
         # --- Student ---
         if student:

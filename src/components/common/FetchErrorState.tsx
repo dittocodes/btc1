@@ -1,7 +1,6 @@
 import { WarningOctagon, WifiSlash, MagnifyingGlass, ArrowClockwise, House } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { isDemoMode } from "@/lib/demoMode";
 
 type ErrorKind = "server" | "network" | "not_found";
 
@@ -22,11 +21,6 @@ export function FetchErrorState({
           {onRetry && (
             <Button onClick={onRetry}>
               <ArrowClockwise size={18} className="mr-1" /> Retry
-            </Button>
-          )}
-          {isDemoMode && (
-            <Button variant="outline" asChild>
-              <Link to="/app">Continue in Demo Mode</Link>
             </Button>
           )}
         </div>

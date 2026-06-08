@@ -14,6 +14,11 @@ const loginSchema = z.object({
   email: z.string().email("Please enter a valid email"),
 });
 
+const passwordLoginSchema = z.object({
+  email: z.string().email("Please enter a valid email"),
+  password: z.string().min(1, "Password is required"),
+});
+
 const otpSchema = z.object({
   code: z.string().min(4, "Enter the code from your email").max(12),
 });
@@ -26,6 +31,7 @@ const registerQuickSchema = z.object({
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
+type PasswordLoginForm = z.infer<typeof passwordLoginSchema>;
 type OtpForm = z.infer<typeof otpSchema>;
 type RegisterQuickForm = z.infer<typeof registerQuickSchema>;
 
@@ -69,6 +75,7 @@ export default function Login() {
   const from = (location.state as { from?: string } | null)?.from ?? "/app";
 
   const [tab, setTab] = useState<"login" | "register">("login");
+  const [loginMode, setLoginMode] = useState<"otp" | "password">("otp");
   const [loginStep, setLoginStep] = useState<"email" | "otp">("email");
   const [pendingEmail, setPendingEmail] = useState("");
   const [devCode, setDevCode] = useState<string | null>(null);
@@ -76,6 +83,7 @@ export default function Login() {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
 
   const loginForm = useForm<LoginForm>({ resolver: zodResolver(loginSchema) });
+  const passwordLoginForm = useForm<PasswordLoginForm>({ resolver: zodResolver(passwordLoginSchema) });
   const otpForm = useForm<OtpForm>({ resolver: zodResolver(otpSchema) });
   const registerForm = useForm<RegisterQuickForm>({ resolver: zodResolver(registerQuickSchema) });
 
@@ -103,6 +111,20 @@ export default function Login() {
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not send code");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handlePasswordLogin = async (data: PasswordLoginForm) => {
+    setIsSubmitting(true);
+    try {
+      const res = await authApi.login(data.email.trim(), data.password);
+      if (res?.access_token) {
+        completeSignIn(res.access_token, res.user);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Invalid email or password");
     } finally {
       setIsSubmitting(false);
     }
@@ -168,6 +190,7 @@ export default function Login() {
                 onClick={() => {
                   setTab(t);
                   setLoginStep("email");
+                  setLoginMode("otp");
                 }}
                 className="px-6 py-2 rounded-full text-sm font-bold uppercase tracking-widest transition-all duration-200"
                 style={{
@@ -193,12 +216,50 @@ export default function Login() {
                   LOGIN
                 </h1>
                 <p className="text-violet-200 text-sm mb-8">
-                  {loginStep === "email"
-                    ? "Enter your email to receive a sign-in code."
-                    : "Enter the 6-digit code we sent to your inbox."}
+                  {loginMode === "password"
+                    ? "Sign in with your email and password."
+                    : loginStep === "email"
+                      ? "Enter your email to receive a sign-in code."
+                      : "Enter the 6-digit code we sent to your inbox."}
                 </p>
 
-                {loginStep === "email" ? (
+                {loginMode === "password" ? (
+                  <form onSubmit={passwordLoginForm.handleSubmit(handlePasswordLogin)} className="space-y-4">
+                    <PillInput
+                      {...passwordLoginForm.register("email")}
+                      type="email"
+                      placeholder="Email"
+                      error={passwordLoginForm.formState.errors.email?.message}
+                    />
+                    <PillInput
+                      {...passwordLoginForm.register("password")}
+                      type="password"
+                      placeholder="Password"
+                      autoComplete="current-password"
+                      error={passwordLoginForm.formState.errors.password?.message}
+                    />
+                    <motion.button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full py-4 rounded-full font-black text-sm uppercase tracking-widest text-violet-900 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      style={{ background: "white" }}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      {isSubmitting ? "Signing in…" : "SIGN IN →"}
+                    </motion.button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoginMode("otp");
+                        setLoginStep("email");
+                      }}
+                      className="w-full text-violet-200 text-xs hover:text-white underline transition-colors"
+                    >
+                      Use email code instead
+                    </button>
+                  </form>
+                ) : loginStep === "email" ? (
                   <form onSubmit={loginForm.handleSubmit(handleSendOtp)} className="space-y-4">
                     <PillInput
                       {...loginForm.register("email")}
@@ -222,6 +283,13 @@ export default function Login() {
                       ) : null}
                       SEND CODE →
                     </motion.button>
+                    <button
+                      type="button"
+                      onClick={() => setLoginMode("password")}
+                      className="w-full text-violet-200 text-xs hover:text-white underline transition-colors"
+                    >
+                      Sign in with password instead
+                    </button>
                   </form>
                 ) : (
                   <form onSubmit={otpForm.handleSubmit(handleVerifyOtp)} className="space-y-4">

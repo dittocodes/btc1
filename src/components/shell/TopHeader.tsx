@@ -16,12 +16,13 @@ export function TopHeader({ collapsed, onToggle }: { collapsed: boolean; onToggl
         <SidebarSimple className="h-4 w-4" weight={collapsed ? "regular" : "fill"} />
       </button>
       <Link to="/app" className="flex items-center gap-2 font-bold tracking-tight">
-        <img
-          src="/btc-logo.png"
-          alt="Bengaluru Tech Community logo"
-          className="h-8 w-8 rounded-md object-cover"
-        />
-        <span className="hidden sm:inline text-base">BengaluruTech</span>
+        <div
+          className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600"
+          aria-hidden
+        >
+          <span className="font-display text-xs font-bold text-white">BT</span>
+        </div>
+        <span className="hidden sm:inline text-base">Bengaluru Tech Community</span>
       </Link>
       <div className="flex-1 flex justify-center">
         <GlobalSearch />

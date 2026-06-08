@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { approvals as mockApprovals, approvalActor, ApprovalKind } from "@/mocks/admin";
-import { adminApi, type Approval } from "@/api/admin";
+import { adminApi, type Approval, type AwaitingActivationApproval } from "@/api/admin";
 import { featureFlags } from "@/api/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { CaretLeft, Check, X, Warning, Eye, CircleNotch } from "@phosphor-icons/react";
+import { CaretLeft, Check, X, Warning, Eye, CircleNotch, EnvelopeSimple } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -65,6 +65,9 @@ export default function AdminApprovals() {
   const [previewItem, setPreviewItem] = useState<Approval | null>(null);
   const [reason, setReason] = useState(REJECT_REASONS[0]);
   const [note, setNote] = useState("");
+  const [awaitingActivation, setAwaitingActivation] = useState<AwaitingActivationApproval[]>([]);
+  const [awaitingLoading, setAwaitingLoading] = useState(false);
+  const [resendingId, setResendingId] = useState<string | null>(null);
 
   const loadApprovals = useCallback(async () => {
     if (!useApi) return;
@@ -79,9 +82,39 @@ export default function AdminApprovals() {
     }
   }, [useApi]);
 
+  const loadAwaitingActivation = useCallback(async () => {
+    if (!useApi) return;
+    setAwaitingLoading(true);
+    try {
+      const rows = await adminApi.listAwaitingActivation();
+      setAwaitingActivation(rows);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not load awaiting-login members");
+    } finally {
+      setAwaitingLoading(false);
+    }
+  }, [useApi]);
+
   useEffect(() => {
     void loadApprovals();
-  }, [loadApprovals]);
+    void loadAwaitingActivation();
+  }, [loadApprovals, loadAwaitingActivation]);
+
+  const resendInvite = async (approvalId: string) => {
+    if (!useApi) {
+      toast.message("API required", { description: "Sign in via /admin/login to resend invites." });
+      return;
+    }
+    setResendingId(approvalId);
+    try {
+      const res = await adminApi.resendApprovalInvite(approvalId);
+      toast.success(res.message || "Invite email sent");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not resend invite");
+    } finally {
+      setResendingId(null);
+    }
+  };
 
   const visible = useMemo(() => (tab === "all" ? items : items.filter((a) => a.kind === tab)), [items, tab]);
   const allChecked = visible.length > 0 && visible.every((a) => selected.has(a.id));
@@ -162,8 +195,16 @@ export default function AdminApprovals() {
           </p>
         </div>
         {useApi && (
-          <Button variant="outline" size="sm" onClick={() => void loadApprovals()} disabled={loading}>
-            {loading ? <CircleNotch className="h-4 w-4 animate-spin" /> : "Refresh"}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              void loadApprovals();
+              void loadAwaitingActivation();
+            }}
+            disabled={loading || awaitingLoading}
+          >
+            {loading || awaitingLoading ? <CircleNotch className="h-4 w-4 animate-spin" /> : "Refresh"}
           </Button>
         )}
       </header>
@@ -240,6 +281,67 @@ export default function AdminApprovals() {
           <EmptyState title="All caught up 🎉" body="No pending items in this queue. Take a coffee break — you've earned it." />
         )}
       </div>
+
+      {useApi && (
+        <section className="space-y-3 pt-4 border-t border-zinc-200">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">Awaiting first login</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Approved members who haven&apos;t set their password yet. Resend the invite email with a fresh link.
+            </p>
+          </div>
+          {awaitingLoading && (
+            <div className="flex justify-center py-8 text-muted-foreground">
+              <CircleNotch className="h-6 w-6 animate-spin" />
+            </div>
+          )}
+          {!awaitingLoading && awaitingActivation.length === 0 && (
+            <p className="text-sm text-muted-foreground py-4">No approved members waiting to activate.</p>
+          )}
+          {!awaitingLoading &&
+            awaitingActivation.map((a) => {
+              const u = displayActor(a);
+              const email = a.memberEmail || a.email || a.applicant?.email;
+              const when = formatSubmittedAt(a.submittedAt);
+              return (
+                <Card key={a.id} className="p-4">
+                  <div className="flex items-start gap-3">
+                    <Avatar className="h-10 w-10">
+                      <AvatarImage src={u.avatarUrl} />
+                      <AvatarFallback>{u.name[0]}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] uppercase tracking-wider font-bold rounded px-1.5 py-0.5 bg-amber/15 text-amber">
+                          Awaiting login
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          Approved {when} ago · {u.name}
+                        </span>
+                      </div>
+                      <h3 className="font-semibold mt-1">{a.title}</h3>
+                      {email && <p className="text-sm text-muted-foreground mt-0.5">{email}</p>}
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="shrink-0 gap-1.5"
+                      disabled={resendingId === a.id}
+                      onClick={() => void resendInvite(a.id)}
+                    >
+                      {resendingId === a.id ? (
+                        <CircleNotch className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <EnvelopeSimple className="h-4 w-4" />
+                      )}
+                      Resend email
+                    </Button>
+                  </div>
+                </Card>
+              );
+            })}
+        </section>
+      )}
 
       <Dialog open={!!previewItem} onOpenChange={(open) => !open && setPreviewItem(null)}>
         <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">

@@ -1,8 +1,10 @@
+import { hasPreviewAccess } from "@/lib/previewAccess";
+
 /**
- * Preview without sign-in is ON by default (mock users + role switch).
- * Set VITE_DEMO_MODE=false in .env.local to require login for /app.
+ * Global mock mode (opt-in via env). Off by default in production.
+ * Secret preview link uses sessionStorage via previewAccess.ts instead.
  */
-export const isDemoMode = import.meta.env.VITE_DEMO_MODE !== "false";
+export const isDemoMode = import.meta.env.VITE_DEMO_MODE === "true";
 
 export function hasAuthToken(): boolean {
   return Boolean(localStorage.getItem("access_token"));
@@ -16,7 +18,12 @@ export function setAuthToken(token: string): void {
   localStorage.setItem("access_token", token);
 }
 
-/** Role preview in avatar menu — available without sign-in when not on a real API session. */
+/** Unauthenticated mock app access */
+export function canAccessAppWithoutLogin(): boolean {
+  return isDemoMode || hasPreviewAccess();
+}
+
+/** Role preview in avatar menu — preview session only, not API session */
 export function canPreviewRoles(isApiSession: boolean): boolean {
-  return isDemoMode && !isApiSession;
+  return hasPreviewAccess() && !isApiSession;
 }

@@ -1,3 +1,4 @@
+import json
 import uuid
 from datetime import datetime, timezone
 
@@ -9,7 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.database import get_db
 from app.models import JsonRecord, User
-from app.registration_otp import consume_verified_email, create_and_send_otp, verify_otp
+from app.registration_otp import _otp_key, consume_verified_email, create_and_send_otp, verify_otp
+from app.redis_store import redis_get
 from app.tasks import send_email
 
 router = APIRouter(prefix="/registration", tags=["registration"])
@@ -22,6 +24,7 @@ class SendOtpRequest(BaseModel):
 class SendOtpResponse(BaseModel):
     ok: bool = True
     message: str = "Code sent"
+    dev_code: str | None = None
 
 
 class VerifyOtpRequest(BaseModel):
@@ -79,10 +82,21 @@ async def _send_otp_mail(to_email: str, code: str) -> None:
 
 @router.post("/send-otp", response_model=SendOtpResponse)
 async def post_send_otp(payload: SendOtpRequest) -> SendOtpResponse:
-    ok, err = await create_and_send_otp(payload.email, _send_otp_mail)
+    email = str(payload.email).strip().lower()
+    ok, err = await create_and_send_otp(email, _send_otp_mail)
     if not ok:
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=err or "Too many requests")
-    return SendOtpResponse(message="We sent a 6-digit code to your inbox.")
+
+    dev_code: str | None = None
+    if settings.DEBUG:
+        raw = await redis_get(_otp_key(email, "registration"))
+        if raw:
+            try:
+                dev_code = str(json.loads(raw).get("code", "")) or None
+            except json.JSONDecodeError:
+                dev_code = None
+
+    return SendOtpResponse(message="We sent a 6-digit code to your inbox.", dev_code=dev_code)
 
 
 @router.post("/verify-otp", response_model=VerifyOtpResponse)

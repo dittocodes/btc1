@@ -12,20 +12,23 @@ import { useAI, getMatchedContent } from "@/contexts/AIContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { AccessGate } from "@/components/common/AccessGate";
 import { MatchScoreRing } from "@/components/common/MatchScoreRing";
-import { useDelayedLoading } from "@/hooks/use-delayed-loading";
 import { ListSkeleton } from "@/components/common/Skeletons";
+import { loadPreviewAvailability } from "@/lib/mentorAvailability";
 import { EmptyState } from "@/components/common/EmptyState";
 
 export default function Mentorship() {
-  const { mentors } = useMentorsList();
+  const { mentors, isLoading } = useMentorsList();
   const { smartMatch } = useAI();
-  const loading = useDelayedLoading(500);
   const { user } = useAuth();
   const [open, setOpen] = useState<string | null>(null);
   const list = useMemo(() => {
-    const enriched = mentors.map((m) => ({ ...m, tags: m.expertise }));
+    const enriched = mentors.map((m) => {
+      const previewAvail = loadPreviewAvailability(m.userId).availability;
+      const availability = previewAvail.length ? previewAvail : m.availability;
+      return { ...m, availability, tags: m.expertise };
+    });
     return getMatchedContent(enriched, user, smartMatch);
-  }, [smartMatch, user]);
+  }, [smartMatch, user, mentors]);
   const body = (
     <div className="container-wide py-8 space-y-6">
       <header>
@@ -38,7 +41,7 @@ export default function Mentorship() {
         )}
       </header>
 
-      {loading ? (
+      {isLoading ? (
         <ListSkeleton count={3} />
       ) : list.length === 0 ? (
         <EmptyState

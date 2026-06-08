@@ -11,14 +11,21 @@ function formatDetail(detail: unknown): string {
 
 async function request<T>(method: HttpMethod, path: string, body?: unknown): Promise<T> {
   const token = localStorage.getItem("access_token");
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error(
+      `Cannot reach the server (${API_BASE_URL}). Check your internet connection or try again later.`,
+    );
+  }
   if (!res.ok) {
     const data = (await res.json().catch(() => ({}))) as { detail?: unknown };
     throw new Error(formatDetail(data.detail) || `API request failed: ${res.status}`);

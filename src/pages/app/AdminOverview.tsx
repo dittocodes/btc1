@@ -21,16 +21,44 @@ function Sparkline({ data, up }: { data: number[]; up: boolean }) {
 
 export default function AdminOverview() {
   const [adminStats, setAdminStats] = useState(mockAdminStats);
+  const [pendingApprovals, setPendingApprovals] = useState(approvals);
+  const [activity, setActivity] = useState(adminActivity);
+
   useEffect(() => {
     if (!adminApi.enabled) return;
-    void adminApi.stats().then((s) => {
-      setAdminStats([
-        { label: "Members", value: String(s.members), delta: "+0%", spark: [40, 42, 45, 48, s.members] },
-        { label: "Pending approvals", value: String(s.pending), delta: s.pending ? `+${s.pending}` : "0", spark: [2, 3, s.pending, s.pending, s.pending] },
-        { label: "Active this week", value: String(s.active), delta: "+12%", spark: [30, 32, 35, 38, s.active] },
-        { label: "Platform revenue", value: `₹${s.revenue}`, delta: "0%", spark: [0, 0, 0, 0, 0] },
-      ]);
-    }).catch(() => undefined);
+    void adminApi
+      .stats()
+      .then((s) => {
+        setAdminStats([
+          { label: "Members", value: String(s.members), delta: "+0%", trend: [40, 42, 45, 48, s.members] },
+          {
+            label: "Pending approvals",
+            value: String(s.pending),
+            delta: s.pending ? `+${s.pending}` : "0",
+            trend: [2, 3, s.pending, s.pending, s.pending],
+          },
+          { label: "Active this week", value: String(s.active), delta: "+12%", trend: [30, 32, 35, 38, s.active] },
+          { label: "Platform revenue", value: `₹${s.revenue}`, delta: "0%", trend: [0, 0, 0, 0, 0] },
+        ]);
+      })
+      .catch(() => undefined);
+    void adminApi
+      .listApprovals()
+      .then((items) => setPendingApprovals(items as typeof approvals))
+      .catch(() => undefined);
+    void adminApi
+      .listActivity(8)
+      .then((items) =>
+        setActivity(
+          items.map((a) => ({
+            actor: "admin",
+            action: a.type === "moderation" ? "resolved" : a.status,
+            target: a.title,
+            time: a.at ? new Date(a.at).toLocaleDateString() : "recent",
+          }))
+        )
+      )
+      .catch(() => undefined);
   }, []);
 
   return (
@@ -43,7 +71,7 @@ export default function AdminOverview() {
           <h1 className="text-3xl font-bold tracking-tight mt-1">Operations overview</h1>
           <p className="text-muted-foreground mt-1">Snapshot of community health, growth, and pending work.</p>
         </div>
-        <Button asChild className="bg-gradient-purple shadow-button"><Link to="/app/admin/approvals">Review {approvals.length} approvals <ArrowRight className="h-4 w-4" /></Link></Button>
+        <Button asChild className="bg-gradient-purple shadow-button"><Link to="/app/admin/approvals">Review {pendingApprovals.length} approvals <ArrowRight className="h-4 w-4" /></Link></Button>
       </header>
 
       <Card className="p-6 border-violet-200 bg-violet-50/30">
@@ -129,7 +157,7 @@ export default function AdminOverview() {
             <Link to="/app/admin/approvals" className="text-xs text-primary font-medium hover:underline">View all →</Link>
           </div>
           <div className="space-y-2">
-            {approvals.slice(0, 5).map((a) => {
+            {pendingApprovals.slice(0, 5).map((a) => {
               const u = approvalActor(a.submittedBy);
               return (
                 <div key={a.id} className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/40 transition-colors">
@@ -149,7 +177,7 @@ export default function AdminOverview() {
         <Card className="p-6">
           <h2 className="font-semibold">Admin activity</h2>
           <div className="mt-4 space-y-4">
-            {adminActivity.map((a, i) => {
+            {activity.map((a, i) => {
               const u = approvalActor(a.actor);
               return (
                 <div key={i} className="flex gap-3 text-sm">

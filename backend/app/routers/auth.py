@@ -10,7 +10,8 @@ from app.deps import get_current_user
 from app.models import User
 from app.config import settings
 from app.registration_otp import _otp_key, create_and_send_otp, verify_otp
-from app.redis_store import redis_delete, redis_get, redis_get_json
+from app.redis_store import redis_get
+from app.setup_tokens import consume_setup_token, resolve_setup_token
 from app.schemas import LoginRequest, RegisterRequest, SetPasswordRequest, TokenResponse
 from app.security import create_access_token, hash_password, verify_password
 from app.tasks import send_email
@@ -199,9 +200,12 @@ async def logout(_: User = Depends(get_current_user)) -> None:
 
 @router.post("/set-password", response_model=TokenResponse)
 async def set_password(payload: SetPasswordRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
-    data = await redis_get_json(f"btc:setup:{payload.token}")
+    data = await resolve_setup_token(db, payload.token.strip())
     if not data or not data.get("user_id"):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired setup link")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired setup link. Ask an admin to resend your invite email.",
+        )
 
     user = (await db.execute(select(User).where(User.id == data["user_id"]))).scalar_one_or_none()
     if not user:
@@ -209,7 +213,7 @@ async def set_password(payload: SetPasswordRequest, db: AsyncSession = Depends(g
 
     user.password_hash = hash_password(payload.password)
     user.status = "approved"
+    await consume_setup_token(db, payload.token.strip())
     await db.commit()
-    await redis_delete(f"btc:setup:{payload.token}")
     token = create_access_token(user.id, user.role)
     return TokenResponse(access_token=token, user=_user_response(user))

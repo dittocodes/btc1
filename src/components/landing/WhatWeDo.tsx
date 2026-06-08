@@ -31,19 +31,19 @@ export function WhatWeDo() {
 
   const goEvents = () => {
     if (scrollToSection("events-agenda")) return;
-    navigate("/app/events");
+    document.getElementById("events-agenda")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <section
       id="what-we-do"
-      className="bg-white px-4 py-16 scroll-mt-20 md:px-6 md:py-20 lg:px-8"
+      className="scroll-mt-20 bg-white px-4 py-12 md:px-6 md:py-20 lg:px-8"
     >
       <div className="mx-auto flex max-w-[1400px] flex-col gap-6 md:gap-8">
         {/* Headline */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-16">
           <h2
-            className="font-display font-black leading-[0.92] tracking-tight text-zinc-900"
+            className="font-display font-black leading-[0.95] tracking-tight text-zinc-900 max-md:text-[clamp(40px,10vw,56px)] md:leading-[0.92]"
             style={{ fontSize: "clamp(2.75rem, 7.5vw, 6.25rem)" }}
           >
             From
@@ -73,27 +73,27 @@ export function WhatWeDo() {
 
         {/* Arch strip — fixed height, images absolutely positioned */}
         <div
-          className="grid grid-cols-4 gap-2 md:gap-3"
+          className="grid grid-cols-4 gap-2 max-md:flex max-md:gap-3 max-md:overflow-x-auto max-md:px-0 md:grid md:gap-3"
           style={{ ["--arch" as string]: ARCH_RADIUS }}
         >
           <div
-            className="relative h-36 overflow-hidden sm:h-44 md:h-52 lg:h-60"
+            className="relative h-36 max-md:h-[200px] max-md:w-[180px] max-md:flex-shrink-0 max-md:rounded-2xl sm:h-44 md:h-52 lg:h-60"
             style={{ borderRadius: "0 var(--arch) 0 0", background: THEME.primary }}
           />
           <div
-            className="relative h-36 overflow-hidden sm:h-44 md:h-52 lg:h-60"
+            className="relative h-36 max-md:h-[200px] max-md:w-[180px] max-md:flex-shrink-0 max-md:rounded-2xl sm:h-44 md:h-52 lg:h-60"
             style={{ borderRadius: "0 var(--arch) 0 0" }}
           >
             <CoverImage src={PLATFORM_IMAGES.mics.src} alt={PLATFORM_IMAGES.mics.alt} />
           </div>
           <div
-            className="relative h-36 overflow-hidden sm:h-44 md:h-52 lg:h-60"
+            className="relative h-36 max-md:h-[200px] max-md:w-[180px] max-md:flex-shrink-0 max-md:rounded-2xl sm:h-44 md:h-52 lg:h-60"
             style={{ borderRadius: "var(--arch) var(--arch) 0 0" }}
           >
             <CoverImage src={PLATFORM_IMAGES.hackathon.src} alt={PLATFORM_IMAGES.hackathon.alt} />
           </div>
           <div
-            className="relative h-36 overflow-hidden sm:h-44 md:h-52 lg:h-60"
+            className="relative h-36 max-md:h-[200px] max-md:w-[180px] max-md:flex-shrink-0 max-md:rounded-2xl sm:h-44 md:h-52 lg:h-60"
             style={{ borderRadius: "var(--arch) 0 0 0" }}
           >
             <CoverImage src={PLATFORM_IMAGES.skyline.src} alt={PLATFORM_IMAGES.skyline.alt} />
@@ -173,7 +173,7 @@ export function WhatWeDo() {
 
           <button
             type="button"
-            onClick={() => navigate("/app/fund")}
+            onClick={() => navigate("/register")}
             className="col-span-2 col-start-9 row-start-2 flex min-h-[200px] items-end justify-end rounded-l-full rounded-r-none p-6 text-right md:p-8"
             style={{ background: THEME.primaryLight }}
           >
@@ -191,33 +191,37 @@ export function WhatWeDo() {
           <button
             type="button"
             onClick={() => navigate("/media")}
-            className="min-h-[10rem] rounded-r-full rounded-l-none p-6 text-left"
+            className="min-h-[140px] w-full rounded-2xl p-5 text-left"
             style={{ background: THEME.primary, color: THEME.onPrimary }}
           >
             <span className="font-display text-xl font-bold">The Latest from our Orbit</span>
           </button>
-          <button type="button" onClick={goEvents} className="relative min-h-[10rem] overflow-hidden rounded-r-full">
+          <button
+            type="button"
+            onClick={goEvents}
+            className="relative min-h-[140px] w-full overflow-hidden rounded-2xl"
+          >
             <CoverImage src={PLATFORM_IMAGES.demoDay.src} alt={PLATFORM_IMAGES.demoDay.alt} />
             <span className="absolute bottom-4 left-5 font-display font-bold text-white">Upcoming Events</span>
           </button>
           <button
             type="button"
             onClick={() => navigate("/register")}
-            className="relative mx-auto h-40 w-40 overflow-hidden rounded-full"
+            className="relative mx-auto h-[180px] w-full overflow-hidden rounded-2xl"
           >
             <CoverImage src={PLATFORM_IMAGES.innovation.src} alt={PLATFORM_IMAGES.innovation.alt} />
           </button>
-          <div className="relative min-h-[14rem] overflow-hidden rounded-2xl">
+          <div className="relative min-h-[140px] w-full overflow-hidden rounded-2xl">
             <CoverImage src={PLATFORM_IMAGES.team.src} alt={PLATFORM_IMAGES.team.alt} />
           </div>
           <div
-            className="flex min-h-[12rem] overflow-hidden rounded-r-full"
+            className="flex min-h-[140px] w-full overflow-hidden rounded-2xl"
             style={{
               background: `linear-gradient(120deg, ${THEME.primaryDeep} 0%, ${THEME.primary} 45%, #8B5CF6 100%)`,
             }}
           >
-            <div className="flex flex-1 flex-col justify-center p-6">
-              <p className="font-display text-5xl font-black text-white">100+</p>
+            <div className="flex flex-1 flex-col justify-center p-5">
+              <p className="font-display text-6xl font-black text-white">100+</p>
               <p className="mt-2 font-display text-sm text-white/90">
                 PoCs facilitated through the BTC Innovation Program
               </p>
@@ -228,8 +232,8 @@ export function WhatWeDo() {
           </div>
           <button
             type="button"
-            onClick={() => navigate("/app/fund")}
-            className="min-h-[10rem] rounded-l-full p-6 text-right"
+            onClick={() => navigate("/register")}
+            className="min-h-[140px] w-full rounded-2xl p-5 text-right"
             style={{ background: THEME.primaryLight, color: THEME.onLight }}
           >
             <span className="font-display font-bold">

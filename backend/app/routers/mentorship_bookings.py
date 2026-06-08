@@ -10,7 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.deps import get_current_user
-from app.models import JsonRecord, User
+from app.mentor_availability import available_slots_for_date, parse_booking_datetime
+from app.models import Booking, JsonRecord, User
+from app.routers.mentor_availability import _bookings_for_mentor, _recurring_slots, _settings
 from app.websocket import manager
 
 router = APIRouter(prefix="/mentors", tags=["mentorship"])
@@ -31,7 +33,7 @@ async def book_mentor(
     db: AsyncSession = Depends(get_db),
     me: User = Depends(get_current_user),
 ) -> dict:
-    mentor = (
+    mentor_rows = (
         await db.execute(
             select(JsonRecord).where(
                 JsonRecord.domain == "mentors",
@@ -39,11 +41,46 @@ async def book_mentor(
             )
         )
     ).scalars().all()
-    found = any((r.payload or {}).get("userId") == mentor_user_id for r in mentor)
+    found = any((r.payload or {}).get("userId") == mentor_user_id for r in mentor_rows)
     if not found:
         raise HTTPException(status_code=404, detail="Mentor not found")
 
+    try:
+        scheduled_at = parse_booking_datetime(body.date, body.slot)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid date or slot: {exc}") from exc
+
+    settings = await _settings(db, mentor_user_id)
+    recurring = await _recurring_slots(db, mentor_user_id)
+    if not recurring:
+        raise HTTPException(status_code=400, detail="Mentor has not set availability yet")
+
+    bookings = await _bookings_for_mentor(db, mentor_user_id)
+    open_slots = available_slots_for_date(
+        target_date=scheduled_at.date(),
+        recurring_slots=recurring,
+        existing_bookings=bookings,
+        session_minutes=settings["session_minutes"],
+        buffer_minutes=settings["buffer_minutes"],
+    )
+    slot_labels = {s["label"] for s in open_slots}
+    slot_starts = {s["start"] for s in open_slots}
+    if body.slot not in slot_labels and body.slot not in slot_starts:
+        raise HTTPException(status_code=409, detail="That slot is no longer available")
+
     booking_id = f"book-{uuid.uuid4().hex[:12]}"
+    db.add(
+        Booking(
+            id=booking_id,
+            mentor_id=mentor_user_id,
+            mentee_id=me.id,
+            scheduled_at=scheduled_at,
+            context_note=body.context,
+            status="confirmed",
+            payment_amount=body.amount_inr,
+        )
+    )
+
     payload = {
         "id": booking_id,
         "mentorUserId": mentor_user_id,
@@ -51,6 +88,7 @@ async def book_mentor(
         "sessionType": body.session_type,
         "slot": body.slot,
         "date": body.date,
+        "scheduledAt": scheduled_at.isoformat(),
         "context": body.context,
         "amountInr": body.amount_inr,
         "status": "confirmed",

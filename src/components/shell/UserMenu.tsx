@@ -21,7 +21,7 @@ export function UserMenu() {
   const onSignOut = async () => {
     const wasApi = isApiSession;
     await signOut();
-    navigate(wasApi && !isDemoMode ? "/login" : "/app");
+    navigate(wasApi ? "/login" : "/");
   };
   return (
     <DropdownMenu>

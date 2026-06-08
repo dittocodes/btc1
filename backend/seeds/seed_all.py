@@ -192,12 +192,35 @@ async def seed_normalized_tables() -> None:
         # Mentorship
         if not (await db.execute(select(models.Mentor).where(models.Mentor.user_id == "u2"))).scalar_one_or_none():
             db.add(models.Mentor(user_id="u2", rating="4.9", sessions=42, price_per_hour=1500))
+        if not (await db.execute(select(models.Mentor).where(models.Mentor.user_id == "u5"))).scalar_one_or_none():
+            db.add(
+                models.Mentor(
+                    user_id="u5",
+                    rating="4.9",
+                    sessions=184,
+                    price_per_hour=2500,
+                    response_time="< 4 hours",
+                    bio="Ex-VP Eng at Flipkart. Will tell you the truth about your org chart.",
+                )
+            )
         if not (
             await db.execute(select(models.MentorExpertise).where(models.MentorExpertise.id == "me-1"))
         ).scalar_one_or_none():
             db.add(models.MentorExpertise(id="me-1", mentor_id="u2", value="Backend Architecture"))
+        if not (
+            await db.execute(select(models.MentorExpertise).where(models.MentorExpertise.id == "me-5"))
+        ).scalar_one_or_none():
+            db.add(models.MentorExpertise(id="me-5", mentor_id="u5", value="Eng Leadership"))
+            db.add(models.MentorExpertise(id="me-5b", mentor_id="u5", value="Org Design"))
         if not (await db.execute(select(models.MentorSlot).where(models.MentorSlot.id == "ms-1"))).scalar_one_or_none():
             db.add(models.MentorSlot(id="ms-1", mentor_id="u2", day_of_week=2, start_time="18:00", end_time="19:00"))
+        for slot_id, dow, start, end in [
+            ("ms-5-mon", 1, "10:00", "17:00"),
+            ("ms-5-wed", 3, "10:00", "17:00"),
+            ("ms-5-fri", 5, "10:00", "17:00"),
+        ]:
+            if not (await db.execute(select(models.MentorSlot).where(models.MentorSlot.id == slot_id))).scalar_one_or_none():
+                db.add(models.MentorSlot(id=slot_id, mentor_id="u5", day_of_week=dow, start_time=start, end_time=end))
         if not (
             await db.execute(select(models.MentorSessionType).where(models.MentorSessionType.id == "mst-1"))
         ).scalar_one_or_none():

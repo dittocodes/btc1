@@ -18,7 +18,7 @@ export function scrollToSection(hashOrId: string): boolean {
 
   const lenis = window.__btcLenis;
   if (lenis) {
-    lenis.scrollTo(el, { offset: -SECTION_SCROLL_OFFSET, duration: 1.15 });
+    lenis.scrollTo(el, { offset: -SECTION_SCROLL_OFFSET, duration: 1.1 });
     return true;
   }
 

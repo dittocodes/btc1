@@ -26,10 +26,10 @@ export default function RegisterSuccess() {
         </p>
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
           <Button asChild size="lg" className="bg-gradient-purple shadow-button">
-            <Link to="/app">Preview the platform</Link>
+            <Link to="/">Back to home</Link>
           </Button>
           <Button asChild size="lg" variant="ghost" className="text-white hover:bg-white/10">
-            <Link to="/">Back to home</Link>
+            <Link to="/login">Sign in</Link>
           </Button>
         </div>
         <div className="mt-12 grid grid-cols-3 gap-4 text-xs text-white/50">

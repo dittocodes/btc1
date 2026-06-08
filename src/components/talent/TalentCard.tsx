@@ -33,8 +33,9 @@ export const TalentCard = memo(function TalentCard({
   onApply,
   preview = false,
 }: TalentCardProps) {
-  const meta = TYPE_META[listing.type];
+  const meta = TYPE_META[listing.type] ?? TYPE_META.job;
   const Icon = meta.Icon;
+  const tags = listing.tags ?? [];
 
   return (
     <article className={cn("btc-card flex flex-col", compact && "p-4")}>
@@ -54,7 +55,7 @@ export const TalentCard = memo(function TalentCard({
       </div>
       {!compact && <p className="mt-3 text-sm text-zinc-600 line-clamp-2">{listing.desc}</p>}
       <div className="mt-3 flex flex-wrap gap-1.5">
-        {listing.tags.slice(0, 4).map((t) => (
+        {tags.slice(0, 4).map((t) => (
           <span key={t} className="text-[10px] font-medium rounded-full bg-zinc-100 text-zinc-700 px-2 py-0.5">{t}</span>
         ))}
       </div>

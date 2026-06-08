@@ -47,6 +47,11 @@ export const notificationsApi = {
 export const mentorsApi = {
   list: () => api.get<unknown[]>("/api/mentors"),
   book: (mentorUserId: string, body: unknown) => api.post<unknown>(`/api/mentors/${mentorUserId}/book`, body),
+  getMyAvailability: () => api.get<unknown>("/api/mentors/me/availability"),
+  saveMyAvailability: (body: unknown) => api.put<unknown>("/api/mentors/me/availability", body),
+  getAvailability: (mentorUserId: string) => api.get<unknown>(`/api/mentors/${mentorUserId}/availability`),
+  getAvailableSlots: (mentorUserId: string, date: string) =>
+    api.get<unknown>(`/api/mentors/${mentorUserId}/available-slots?date=${encodeURIComponent(date)}`),
 };
 
 export const paymentsApi = {

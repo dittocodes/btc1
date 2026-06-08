@@ -51,9 +51,9 @@ export function calculateCompleteness(user: User, roleProfile?: Record<string, u
       add("tools", "Tools ≥3", 10, (user.designerInfo?.tools?.length ?? 0) >= 3);
     },
     mentor: () => {
-      add("expertise", "Expertise ≥3", 10, (user.mentorStats ? 3 : 0) >= 0);
-      add("rate", "Hourly rate", 5, !!(roleProfile?.hourlyRate));
-      add("slots", "Availability", 5, !!(roleProfile?.availability));
+      add("expertise", "Expertise ≥3", 10, (user.skills?.length ?? 0) >= 3);
+      add("rate", "Hourly rate", 5, !!(roleProfile?.hourlyRate) || !!(user.mentorStats));
+      add("slots", "Availability", 5, !!(roleProfile?.availability) || (Array.isArray(roleProfile?.slots) && roleProfile.slots.length > 0));
       add("fee", "Onboarding fee", 5, !!(roleProfile?.onboardingPaid));
     },
     student: () => {

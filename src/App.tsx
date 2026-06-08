@@ -17,6 +17,8 @@ const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Register = lazy(() => import("./pages/Register.tsx"));
 const RegisterSuccess = lazy(() => import("./pages/RegisterSuccess.tsx"));
 const Login = lazy(() => import("./pages/Login.tsx"));
+const AdminLogin = lazy(() => import("./pages/AdminLogin.tsx"));
+const PreviewGate = lazy(() => import("./pages/PreviewGate.tsx"));
 const SetPassword = lazy(() => import("./pages/SetPassword.tsx"));
 const Dashboard = lazy(() => import("./pages/app/Dashboard.tsx"));
 const Profile = lazy(() => import("./pages/app/Profile.tsx"));
@@ -80,6 +82,8 @@ const App = () => (
               <Route path="/register" element={wrap(<Register />)} />
               <Route path="/register/success" element={wrap(<RegisterSuccess />)} />
               <Route path="/login" element={wrap(<Login />)} />
+              <Route path="/admin/login" element={wrap(<AdminLogin />)} />
+              <Route path="/preview" element={wrap(<PreviewGate />)} />
               <Route path="/set-password" element={wrap(<SetPassword />)} />
               <Route path="/media" element={wrap(<Media />)} />
               <Route path="/media/:slug" element={wrap(<MediaPost />)} />

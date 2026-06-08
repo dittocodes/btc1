@@ -13,6 +13,7 @@ from app.routers.messages import router as messages_router
 from app.routers.notifications import router as notifications_router
 from app.routers.search import router as search_router
 from app.routers.community import router as community_router
+from app.routers.mentor_availability import router as mentor_availability_router
 from app.routers.mentorship_bookings import router as mentorship_bookings_router
 from app.routers.payments import router as payments_router
 from app.routers.talent import router as talent_router
@@ -34,5 +35,6 @@ api_router.include_router(notifications_router)
 api_router.include_router(admin_router)
 api_router.include_router(search_router)
 api_router.include_router(community_router)
+api_router.include_router(mentor_availability_router)
 api_router.include_router(mentorship_bookings_router)
 api_router.include_router(payments_router)

@@ -16,7 +16,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -24,18 +24,26 @@ import { usersApi } from "@/api/users";
 import { Envelope, BellSimple, Lock, UserCircle, Trash, Plugs } from "@phosphor-icons/react";
 import { ConnectLinkedIn } from "@/components/profile/ConnectLinkedIn";
 import { ConnectGitHub } from "@/components/profile/ConnectGitHub";
+import { MentorAvailabilityEditor } from "@/components/mentorship/MentorAvailabilityEditor";
+import { Chalkboard } from "@phosphor-icons/react";
 
 export default function Settings() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const showMentorTab = user.role === "mentor" || user.role === "admin";
+  const defaultTab = showMentorTab && searchParams.get("tab") === "mentorship" ? "mentorship" : "profile";
 
   return (
     <div className="container-wide py-8 max-w-4xl">
       <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
       <p className="text-muted-foreground mt-1">Manage your account, notifications, and privacy.</p>
 
-      <Tabs defaultValue="profile" className="mt-8">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-5">
+      <Tabs defaultValue={defaultTab} className="mt-8">
+        <TabsList className={`grid w-full grid-cols-2 ${showMentorTab ? "md:grid-cols-6" : "md:grid-cols-5"}`}>
           <TabsTrigger value="profile"><UserCircle className="h-4 w-4 mr-1.5" /> Profile</TabsTrigger>
+          {showMentorTab && (
+            <TabsTrigger value="mentorship"><Chalkboard className="h-4 w-4 mr-1.5" /> Mentorship</TabsTrigger>
+          )}
           <TabsTrigger value="accounts"><Plugs className="h-4 w-4 mr-1.5" /> Accounts</TabsTrigger>
           <TabsTrigger value="notifications"><BellSimple className="h-4 w-4 mr-1.5" /> Notifications</TabsTrigger>
           <TabsTrigger value="privacy"><Lock className="h-4 w-4 mr-1.5" /> Privacy</TabsTrigger>
@@ -45,6 +53,11 @@ export default function Settings() {
         <TabsContent value="profile" className="mt-6" id="profile">
           <ProfileTab user={user} />
         </TabsContent>
+        {showMentorTab && (
+          <TabsContent value="mentorship" className="mt-6" id="mentor-availability">
+            <MentorAvailabilityEditor />
+          </TabsContent>
+        )}
         <TabsContent value="accounts" className="mt-6 space-y-4" id="accounts">
           <ConnectLinkedIn />
           <ConnectGitHub />

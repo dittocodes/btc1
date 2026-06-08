@@ -142,9 +142,14 @@
 }
 
 @layer components {
-  .container-narrow { @apply max-w-6xl mx-auto px-6; }
+  .container-narrow { @apply max-w-6xl mx-auto px-4 md:px-6; }
   .container-wide { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
   .btc-section { @apply py-16 md:py-20; }
+  .btc-section-mobile { @apply py-12 px-4 md:py-16 md:px-6; }
+  .landing-tap {
+    min-height: 44px;
+    min-width: 44px;
+  }
   .btc-card {
     @apply bg-white border border-zinc-200 rounded-xl p-5 shadow-sm hover:shadow-md hover:border-violet-200 transition-all duration-200;
   }
@@ -165,8 +170,18 @@
   }
 }
 
+html,
+body {
+  /* clip avoids creating a scroll container, so position:sticky keeps working */
+  overflow-x: clip;
+}
+
 html {
   scroll-behavior: smooth;
+}
+
+body {
+  font-size: 16px;
 }
 
 .hide-scrollbar::-webkit-scrollbar {
@@ -198,4 +213,187 @@ html.lenis {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
+}
+
+/* BTCIdentity — GPU compositing + edge-to-edge letters */
+.btc-identity-wrapper {
+  width: 100%;
+  padding-bottom: 2rem;
+  justify-content: flex-start;
+  transform: translateZ(0);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.btc-letters-row {
+  display: flex;
+  width: 100vw;
+  max-width: 100%;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(-28px, -2.2vw, -8px);
+}
+
+.btc-letter {
+  display: block;
+  flex-shrink: 0;
+  letter-spacing: -0.05em;
+  line-height: 0.94;
+}
+
+.btc-wordmark-text {
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  padding-inline: 0;
+  margin-top: 0.12em;
+}
+
+.btc-tagline {
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  color: #52525b;
+}
+
+.btc-tagline-sub {
+  color: #a1a1aa;
+}
+
+/* Desktop / laptop — fit BTC + wordmark + tagline in one viewport (768px+) */
+@media (min-width: 768px) {
+  .btc-letter-b,
+  .btc-letter-c {
+    font-size: min(34vw, 580px);
+  }
+
+  .btc-letter-t {
+    font-size: min(31vw, 520px);
+  }
+
+  .btc-wordmark-text {
+    font-size: clamp(15px, 3.6vw, 56px);
+    margin-top: 0.08em;
+  }
+
+  .btc-tagline {
+    margin-top: clamp(0.45rem, 1.4vh, 0.9rem);
+    font-size: clamp(13px, 1.05vw, 17px);
+  }
+
+  .btc-identity-wrapper {
+    padding-bottom: 0.75rem;
+    justify-content: center;
+  }
+
+  [data-btc-identity] .btc-identity-wrapper {
+    box-sizing: border-box;
+    height: calc(100dvh - 4rem);
+    min-height: unset;
+    justify-content: center !important;
+    padding-top: clamp(0.25rem, 1vh, 0.75rem) !important;
+    padding-bottom: clamp(0.5rem, 1.4vh, 0.9rem) !important;
+    gap: 0.3rem;
+  }
+
+  .btc-letters-row {
+    gap: clamp(-20px, -1.6vw, -6px);
+  }
+}
+
+@media (min-width: 768px) and (max-height: 820px) {
+  .btc-letter-b,
+  .btc-letter-c {
+    font-size: min(29vw, 460px);
+  }
+
+  .btc-letter-t {
+    font-size: min(26vw, 410px);
+  }
+
+  .btc-wordmark-text {
+    font-size: clamp(14px, 3.2vw, 46px);
+  }
+
+  .btc-tagline {
+    font-size: clamp(12px, 1.1vw, 15px);
+    margin-top: 0.35rem;
+  }
+}
+
+/* Mobile: letters fill width, no gap whatsoever */
+@media (max-width: 640px) {
+  [data-btc-identity] {
+    overflow: hidden;
+  }
+
+  .btc-letters-row {
+    gap: clamp(-12px, -2vw, -4px);
+  }
+}
+
+@media (max-width: 390px) {
+  .btc-letters-row {
+    width: 99vw;
+    max-width: 99vw;
+    gap: clamp(-28px, -5vw, -14px) !important;
+  }
+
+  .btc-wordmark-text {
+    font-size: clamp(17px, 6.2vw, 27px) !important;
+    letter-spacing: -0.025em !important;
+  }
+}
+
+/* Mobile landing — BTC Identity (< 768px), standalone + embedded */
+@media (max-width: 767px) {
+  [data-btc-identity] {
+    overflow: hidden;
+  }
+
+  .btc-letters-row {
+    gap: clamp(-26px, -4.5vw, -12px);
+    width: 99vw;
+    max-width: 99vw;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .btc-letter-b,
+  .btc-letter-c {
+    font-size: clamp(39vw, 41vw, 170px) !important;
+  }
+
+  .btc-letter-t {
+    font-size: clamp(37vw, 39vw, 162px) !important;
+  }
+
+  .btc-wordmark-text {
+    font-size: clamp(17px, 6.2vw, 27px) !important;
+    letter-spacing: -0.02em !important;
+    white-space: normal !important;
+    text-align: center !important;
+    width: 100% !important;
+    margin-top: 0.75rem !important;
+    padding-inline: 1rem !important;
+    line-height: 1.1 !important;
+  }
+
+  .btc-tagline {
+    font-size: 14.5px !important;
+    text-align: center !important;
+    margin-top: 1.15rem !important;
+    padding-inline: 1.5rem !important;
+    line-height: 1.6 !important;
+  }
+
+  [data-btc-identity] .btc-identity-wrapper {
+    box-sizing: border-box;
+    height: calc(100dvh - 4rem);
+    min-height: unset;
+    justify-content: center !important;
+    padding-top: clamp(1.1rem, 3.5vh, 1.75rem) !important;
+    padding-bottom: clamp(1.1rem, 3.5vh, 1.75rem) !important;
+    gap: 0.5rem;
+  }
 }

@@ -11,9 +11,11 @@ interface AccessGateProps {
   children: React.ReactNode;
 }
 
+const openAccess = import.meta.env.VITE_OPEN_ACCESS === "true";
+
 export function AccessGate({ user, featureName, minPercent, children }: AccessGateProps) {
   const { score, items } = calculateCompleteness(user);
-  if (score >= minPercent) return <>{children}</>;
+  if (openAccess || score >= minPercent) return <>{children}</>;
 
   const missing = items.filter((i) => !i.completed).slice(0, 4);
 

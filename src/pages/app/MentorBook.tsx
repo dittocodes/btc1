@@ -1,6 +1,6 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { useMentorsList } from "@/hooks/domainQueries";
+import { useEffect, useMemo, useState } from "react";
+import { useMentorsList, useMentorAvailableSlots } from "@/hooks/domainQueries";
 import { mentorsApi, paymentsApi } from "@/api/domains";
 import { hasAuthToken, isDemoMode } from "@/lib/demoMode";
 import { featureFlags } from "@/api/client";
@@ -15,13 +15,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/use-toast";
 import confetti from "canvas-confetti";
+import { loadPreviewAvailability, previewSlotsForDate } from "@/lib/mentorAvailability";
 
 const STEPS = ["Type", "Date", "Context", "Payment"] as const;
 const TYPES = [
   { id: "video", label: "Video call", icon: VideoCamera, dur: "60 min" },
   { id: "async", label: "Async written", icon: ChatTeardropDots, dur: "1-2 days" },
 ];
-const SLOTS = ["10:00 AM", "11:30 AM", "2:00 PM", "4:00 PM", "5:30 PM"];
 
 export default function MentorBook() {
   const { id } = useParams();
@@ -33,16 +33,41 @@ export default function MentorBook() {
   const [step, setStep] = useState(0);
   const [type, setType] = useState("video");
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const [slot, setSlot] = useState(SLOTS[2]);
+  const [slot, setSlot] = useState("");
   const [context, setContext] = useState("");
+
+  const dateIso = date ? date.toISOString().slice(0, 10) : "";
+  const useApi = featureFlags.USE_API_MENTORSHIP && hasAuthToken() && !isDemoMode;
+  const { data: slotData, isLoading: slotsLoading } = useMentorAvailableSlots(id ?? "", dateIso);
+
+  const availableSlots = useMemo(() => {
+    if (useApi && slotData?.slots) {
+      return slotData.slots.map((s) => s.label);
+    }
+    if (!date || !id) return [];
+    const settings = loadPreviewAvailability(id);
+    return previewSlotsForDate(settings, date).map((s) => s.label);
+  }, [useApi, slotData, date, id]);
+
+  useEffect(() => {
+    if (availableSlots.length && !availableSlots.includes(slot)) {
+      setSlot(availableSlots[0]);
+    } else if (!availableSlots.length) {
+      setSlot("");
+    }
+  }, [availableSlots, slot]);
 
   if (!mentor || !u) return <div className="container-wide py-12">Mentor not found.</div>;
 
   const next = () => setStep((s) => Math.min(STEPS.length - 1, s + 1));
   const back = () => setStep((s) => Math.max(0, s - 1));
   const submit = async () => {
+    if (!slot || !date) {
+      toast({ title: "Pick a time", description: "Choose an available slot before confirming.", variant: "destructive" });
+      return;
+    }
     try {
-      if (featureFlags.USE_API_MENTORSHIP && hasAuthToken() && !isDemoMode && id) {
+      if (useApi && id) {
         await paymentsApi.checkout({
           amount_inr: mentor.pricePerHour,
           description: `Mentor session with ${u.name}`,
@@ -51,7 +76,7 @@ export default function MentorBook() {
         await mentorsApi.book(id, {
           session_type: type,
           slot,
-          date: date?.toISOString() ?? new Date().toISOString(),
+          date: dateIso,
           context,
           amount_inr: mentor.pricePerHour,
         });
@@ -84,7 +109,6 @@ export default function MentorBook() {
         </div>
       </Card>
 
-      {/* Stepper */}
       <div className="mt-8 flex items-center gap-2">
         {STEPS.map((s, i) => (
           <div key={s} className="flex-1 flex items-center gap-2">
@@ -117,15 +141,26 @@ export default function MentorBook() {
             {step === 1 && (
               <div>
                 <h2 className="font-semibold text-lg">Pick a date & time</h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Slots respect the mentor&apos;s weekly calendar and buffer between sessions.
+                </p>
                 <div className="mt-4 grid md:grid-cols-[auto,1fr] gap-6">
-                  <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-md border" />
+                  <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-md border" disabled={(d) => d < new Date(new Date().setHours(0, 0, 0, 0))} />
                   <div>
                     <div className="text-xs uppercase tracking-wider text-muted-foreground mb-3"><Clock className="h-3 w-3 inline mr-1" />Available slots</div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {SLOTS.map((s) => (
-                        <button key={s} onClick={() => setSlot(s)} className={cn("h-10 rounded-lg border text-sm font-medium transition", slot === s ? "border-primary bg-primary/5 text-primary" : "hover:border-primary/40")}>{s}</button>
-                      ))}
-                    </div>
+                    {slotsLoading && useApi ? (
+                      <p className="text-sm text-muted-foreground">Loading open slots…</p>
+                    ) : availableSlots.length === 0 ? (
+                      <p className="text-sm text-muted-foreground rounded-lg border border-dashed p-4">
+                        No open slots on this day. Try another date or ask the mentor to add availability in Settings → Mentorship.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">
+                        {availableSlots.map((s) => (
+                          <button key={s} onClick={() => setSlot(s)} className={cn("h-10 rounded-lg border text-sm font-medium transition", slot === s ? "border-primary bg-primary/5 text-primary" : "hover:border-primary/40")}>{s}</button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -143,7 +178,7 @@ export default function MentorBook() {
                 <div className="mt-4 space-y-3 text-sm">
                   <div className="flex justify-between"><span className="text-muted-foreground">Mentor</span><span className="font-medium">{u.name}</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Type</span><span className="font-medium capitalize">{type}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">When</span><span className="font-medium">{date?.toDateString()} · {slot}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">When</span><span className="font-medium">{date?.toDateString()} · {slot || "—"}</span></div>
                   <div className="flex justify-between border-t pt-3"><span className="font-semibold">Total</span><span className="font-bold flex items-center"><CurrencyInr className="h-4 w-4" />{mentor.pricePerHour.toLocaleString()}</span></div>
                 </div>
                 <div className="mt-6 p-4 rounded-xl bg-muted/50 text-xs text-muted-foreground">
@@ -158,9 +193,9 @@ export default function MentorBook() {
       <div className="mt-6 flex justify-between">
         <Button variant="ghost" onClick={back} disabled={step === 0}><CaretLeft className="h-4 w-4" /> Back</Button>
         {step < STEPS.length - 1 ? (
-          <Button onClick={next} className="bg-gradient-purple">Continue</Button>
+          <Button onClick={next} className="bg-gradient-purple" disabled={step === 1 && !slot}>Continue</Button>
         ) : (
-          <Button onClick={() => void submit()} className="bg-gradient-purple shadow-button">Confirm & pay</Button>
+          <Button onClick={() => void submit()} className="bg-gradient-purple shadow-button" disabled={!slot}>Confirm & pay</Button>
         )}
       </div>
     </div>

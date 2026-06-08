@@ -8,12 +8,13 @@ class Settings(BaseSettings):
     APP_NAME: str = "BTC Backend"
     ENV: str = "development"
     DEBUG: bool = True
-    # Set to true when re-enabling email OTP for registration / login
-    REGISTRATION_EMAIL_OTP_REQUIRED: bool = False
-    LOGIN_EMAIL_OTP_ENABLED: bool = False
+    REGISTRATION_EMAIL_OTP_REQUIRED: bool = True
+    LOGIN_EMAIL_OTP_ENABLED: bool = True
     HOST: str = "0.0.0.0"
     PORT: int = 8000
     FRONTEND_URL: str = "http://localhost:8080"
+    # Links in outbound emails (set-password, etc.) — use production domain even when API runs locally
+    PUBLIC_SITE_URL: str = "https://www.bengalurutechcommunity.com"
 
     MYSQL_HOST: str = "localhost"
     MYSQL_PORT: int = 3306
@@ -43,6 +44,10 @@ class Settings(BaseSettings):
     S3_ACCESS_KEY: str | None = None
     S3_SECRET_KEY: str | None = None
     S3_PUBLIC_BASE_URL: str | None = None
+
+    @property
+    def email_site_url(self) -> str:
+        return (self.PUBLIC_SITE_URL or self.FRONTEND_URL).rstrip("/")
 
     @property
     def database_url(self) -> str:

@@ -2,6 +2,8 @@ import React, { useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import { MEDIA_POSTS } from "@/data/mediaPosts";
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { entranceY, isTouchDevice, staggerDelay } from "@/lib/landingMotion";
 
 const DRAG_THRESHOLD_PX = 8;
 
@@ -35,6 +37,8 @@ export const MediaTeaser: React.FC = () => {
   const navigate = useNavigate();
 
   const [isDragging, setIsDragging] = useState(false);
+  const isMobile = useIsMobile();
+  const touchDevice = isTouchDevice();
 
   const clampScroll = useCallback((track: HTMLDivElement, value: number) => {
     const max = track.scrollWidth - track.clientWidth;
@@ -119,8 +123,10 @@ export const MediaTeaser: React.FC = () => {
         track.style.scrollSnapType = "x mandatory";
       }
 
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
+      if (!touchDevice) {
+        document.body.style.cursor = "";
+        document.body.style.userSelect = "";
+      }
 
       if (wasTap && slug) {
         if (slug === "__all__") navigate("/media");
@@ -129,11 +135,11 @@ export const MediaTeaser: React.FC = () => {
         runMomentum();
       }
     },
-    [navigate, runMomentum]
+    [navigate, runMomentum, touchDevice]
   );
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (isMobile || e.button !== 0) return;
     const track = trackRef.current;
     if (!track) return;
 
@@ -169,8 +175,10 @@ export const MediaTeaser: React.FC = () => {
       setIsDragging(true);
       track.setPointerCapture(e.pointerId);
       track.style.scrollSnapType = "none";
-      document.body.style.cursor = "grabbing";
-      document.body.style.userSelect = "none";
+      if (!touchDevice) {
+        document.body.style.cursor = "grabbing";
+        document.body.style.userSelect = "none";
+      }
     }
 
     if (drag.captured) {
@@ -187,45 +195,54 @@ export const MediaTeaser: React.FC = () => {
   };
 
   return (
-    <section id="media" className="relative py-20 overflow-hidden" style={{ background: "#0a0a0a" }}>
-      <div className="px-8 md:px-16 mb-10 flex items-end justify-between">
+    <section id="media" className="relative overflow-hidden py-12 md:py-20" style={{ background: "#0a0a0a" }}>
+      <div className="mb-6 flex flex-col px-4 md:mb-10 md:flex-row md:items-end md:justify-between md:px-16">
         <div>
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-2 h-2 rounded-full bg-violet-400" />
-            <span className="text-violet-400 text-sm font-semibold uppercase tracking-widest">
+          <div className="mb-3 flex items-center gap-3">
+            <div className="h-2 w-2 rounded-full bg-violet-400" />
+            <span className="text-sm font-semibold uppercase tracking-widest text-violet-400">
               Media & Stories
             </span>
           </div>
           <h2
-            className="font-black text-white leading-tight"
-            style={{ fontFamily: "Space Grotesk", fontSize: "clamp(32px, 5vw, 64px)" }}
+            className="font-black leading-tight text-white max-md:text-3xl"
+            style={{ fontFamily: "Space Grotesk", fontSize: isMobile ? undefined : "clamp(32px, 5vw, 64px)" }}
           >
             From the community.
           </h2>
         </div>
         <Link
           to="/media"
-          className="hidden md:flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/20 text-white/60 hover:text-white hover:border-white/50 transition-all duration-200 text-sm font-semibold flex-shrink-0"
+          className="mt-4 hidden w-full items-center justify-center gap-2 rounded-xl border border-white/20 px-5 py-2.5 text-sm font-semibold text-white/60 transition-all duration-200 hover:border-white/50 hover:text-white md:mt-0 md:flex md:w-auto md:flex-shrink-0"
         >
           All Stories
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
         </Link>
+        <Link
+          to="/media"
+          className="landing-tap mt-4 flex w-full items-center justify-center rounded-xl border border-white/20 py-3 text-sm font-semibold text-white/70 md:hidden"
+        >
+          All Stories
+        </Link>
       </div>
 
       <div
         ref={trackRef}
-        className="drag-track flex gap-5 px-8 md:px-16 pb-4 select-none touch-pan-x"
+        data-lenis-prevent
+        className="drag-track flex gap-5 px-4 pb-4 select-none md:px-16"
         style={{
           overflowX: "auto",
           overflowY: "hidden",
-          scrollSnapType: isDragging ? "none" : "x mandatory",
+          scrollSnapType: isMobile ? "x proximity" : isDragging ? "none" : "x mandatory",
           scrollBehavior: "auto",
           scrollbarWidth: "none",
           msOverflowStyle: "none",
-          cursor: isDragging ? "grabbing" : "grab",
+          cursor: isMobile || touchDevice ? "default" : isDragging ? "grabbing" : "grab",
           WebkitOverflowScrolling: "touch",
+          touchAction: isMobile ? "pan-x pan-y" : "pan-x",
+          overscrollBehaviorX: "contain",
         }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -242,13 +259,22 @@ export const MediaTeaser: React.FC = () => {
             tabIndex={0}
             className="relative flex-shrink-0 rounded-3xl overflow-hidden group cursor-pointer"
             style={{
-              width: "clamp(320px, 75vw, 900px)",
-              height: "clamp(300px, 50vw, 560px)",
+              width: isMobile ? "clamp(280px, 85vw, 320px)" : "clamp(320px, 75vw, 900px)",
+              height: isMobile ? "clamp(250px, 65vw, 300px)" : "clamp(300px, 50vw, 560px)",
               scrollSnapAlign: "start",
-              scrollSnapStop: "always",
+              scrollSnapStop: isMobile ? "normal" : "always",
             }}
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0, transition: { delay: i * 0.1, duration: 0.6 } }}
+            initial={isMobile ? { opacity: 0 } : { opacity: 0, x: entranceY(isMobile) }}
+            whileInView={
+              isMobile
+                ? { opacity: 1, transition: { duration: 0.45 } }
+                : {
+                    opacity: 1,
+                    x: 0,
+                    transition: { delay: i * staggerDelay(isMobile) * 2.5, duration: 0.6 },
+                  }
+            }
+            onClick={() => navigate(`/media/${post.slug}`)}
             onKeyDown={(e) => {
               if (e.key === "Enter") navigate(`/media/${post.slug}`);
             }}
@@ -289,8 +315,8 @@ export const MediaTeaser: React.FC = () => {
               </div>
 
               <h3
-                className="text-white font-black leading-tight mb-3 max-w-lg"
-                style={{ fontFamily: "Space Grotesk", fontSize: "clamp(18px, 2.5vw, 32px)" }}
+                className="mb-3 line-clamp-2 max-w-lg font-black leading-tight text-white max-md:text-base md:line-clamp-none"
+                style={{ fontFamily: "Space Grotesk", fontSize: isMobile ? undefined : "clamp(18px, 2.5vw, 32px)" }}
               >
                 {post.title}
               </h3>
@@ -300,7 +326,7 @@ export const MediaTeaser: React.FC = () => {
               </p>
 
               <motion.div
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-zinc-900 font-bold text-sm"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-bold text-xs text-zinc-900 max-md:px-4 max-md:py-2 md:px-5 md:py-2.5 md:text-sm"
                 whileHover={isDragging ? undefined : { scale: 1.05, gap: "12px" }}
                 transition={{ duration: 0.2 }}
               >
@@ -325,6 +351,7 @@ export const MediaTeaser: React.FC = () => {
             height: "clamp(300px, 50vw, 560px)",
             scrollSnapAlign: "start",
           }}
+          onClick={() => navigate("/media")}
           onKeyDown={(e) => {
             if (e.key === "Enter") navigate("/media");
           }}
@@ -343,9 +370,9 @@ export const MediaTeaser: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex justify-center gap-2 mt-6">
+      <div className="mt-6 flex justify-center gap-1.5">
         {MEDIA_POSTS.map((_, i) => (
-          <div key={i} className="w-1.5 h-1.5 rounded-full bg-white/20" />
+          <div key={i} className="h-1.5 w-1.5 rounded-full bg-white/20" />
         ))}
       </div>
     </section>

@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { List, X } from "@phosphor-icons/react";
-import { SignInChoiceDialog } from "@/components/landing/SignInChoiceDialog";
+import { motion, AnimatePresence } from "framer-motion";
 import { scrollToSection } from "@/lib/scrollToSection";
 
 const links = [
@@ -19,26 +19,25 @@ function linkTo(href: string) {
 }
 
 type NavbarProps = {
-  /** Landing: full section nav. Page: logo + auth only (gallery, media, etc.). */
   variant?: "landing" | "page";
 };
 
 export function Navbar({ variant = "landing" }: NavbarProps) {
   const location = useLocation();
-  const [scrolled, setScrolled] = useState(false);
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [signInOpen, setSignInOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   const isPage = variant === "page";
-
   const onLanding = location.pathname === "/";
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
 
   const goHomeTop = (e: React.MouseEvent) => {
     if (onLanding) {
@@ -60,34 +59,42 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
     setOpen(false);
   };
 
+  const goLogin = () => {
+    setOpen(false);
+    navigate("/login");
+  };
+
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled || isPage
-          ? "bg-zinc-950/85 backdrop-blur-xl border-b border-white/10 shadow-lg"
-          : "bg-transparent"
-      }`}
+      className="fixed top-0 z-50 w-full"
+      style={{
+        background: "rgba(0,0,0,0.4)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+      }}
     >
-      <nav className="container-narrow flex items-center justify-between h-16">
-        <Link to="/" onClick={goHomeTop} className="flex items-center gap-2.5 group shrink-0">
-          <img
-            src="/btc-logo.png"
-            alt="Bengaluru Tech Community logo"
-            className="h-8 w-8 rounded-md object-cover shadow-glow"
-          />
-          <span className="text-white font-bold tracking-tight font-display">
-            Bengaluru<span className="text-violet-300">Tech</span>
+      <nav className="container-narrow relative flex h-[52px] items-center justify-between md:h-14">
+        <Link
+          to="/"
+          onClick={goHomeTop}
+          className="group relative z-10 flex shrink-0 items-center gap-2.5"
+        >
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-600">
+            <span className="font-display text-xs font-bold text-white">BT</span>
+          </div>
+          <span className="font-display text-xs font-semibold leading-tight text-white sm:text-sm md:text-base">
+            Bengaluru Tech Community
           </span>
         </Link>
 
         {!isPage && (
-          <ul className="hidden lg:flex items-center gap-6">
+          <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 lg:flex">
             {links.map((l) => (
               <li key={l.href}>
                 <Link
                   to={linkTo(l.href)}
                   onClick={(e) => handleSectionNav(e, l.href)}
-                  className="text-sm text-white/70 hover:text-white transition-colors"
+                  className="font-sans text-sm font-medium text-white/70 transition hover:text-white"
                 >
                   {l.label}
                 </Link>
@@ -96,70 +103,94 @@ export function Navbar({ variant = "landing" }: NavbarProps) {
           </ul>
         )}
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="relative z-10 hidden items-center gap-4 md:flex">
           <button
             type="button"
-            onClick={() => setSignInOpen(true)}
-            className="text-sm text-white/80 hover:text-white px-3 py-2 transition-colors"
+            onClick={goLogin}
+            className="font-sans text-sm text-white/70 transition hover:text-white"
           >
             Login
           </button>
           <Link
             to="/register"
-            className="text-sm font-semibold text-white bg-gradient-purple px-4 py-2 rounded-lg shadow-button hover:scale-[1.03] transition-transform"
+            className="rounded-full bg-violet-600 px-5 py-2 font-sans text-sm font-semibold text-white transition hover:bg-violet-700"
           >
-            Join community
+            Join Community
           </Link>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="lg:hidden text-white p-2"
-          aria-label="Toggle menu"
-        >
-          {open ? <X size={22} aria-hidden /> : <List size={22} aria-hidden />}
-        </button>
+        <div className="relative z-10 flex items-center gap-2 md:hidden">
+          <Link
+            to="/register"
+            className="rounded-full bg-violet-600 px-3 py-1.5 font-sans text-xs font-semibold text-white transition hover:bg-violet-700"
+          >
+            Join Community
+          </Link>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="landing-tap flex items-center justify-center p-2 text-white"
+            aria-label="Open menu"
+          >
+            <List size={22} aria-hidden />
+          </button>
+        </div>
       </nav>
 
-      {open && (
-        <div className="lg:hidden bg-zinc-950/95 backdrop-blur-xl border-t border-white/10">
-          <div className="container-narrow py-4 flex flex-col gap-3">
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                to={linkTo(l.href)}
-                onClick={(e) => {
-                  handleSectionNav(e, l.href);
-                  if (!l.href.startsWith("#")) setOpen(false);
-                }}
-                className="text-white/80 py-2"
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="fixed inset-0 z-50 flex flex-col bg-zinc-950 md:hidden"
+          >
+            <div className="flex h-[52px] items-center justify-end px-4">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="landing-tap flex items-center justify-center text-white"
+                aria-label="Close menu"
               >
-                {l.label}
-              </Link>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                setSignInOpen(true);
-              }}
-              className="text-left text-white/80 py-2"
-            >
-              Login
-            </button>
-            <Link
-              to="/register"
-              onClick={() => setOpen(false)}
-              className="mt-2 text-center font-semibold text-white bg-gradient-purple px-4 py-2.5 rounded-lg"
-            >
-              Join community
-            </Link>
-          </div>
-        </div>
-      )}
+                <X size={22} aria-hidden />
+              </button>
+            </div>
 
-      <SignInChoiceDialog open={signInOpen} onOpenChange={setSignInOpen} />
+            <nav className="flex flex-1 flex-col">
+              {links.map((l) => (
+                <Link
+                  key={l.href}
+                  to={linkTo(l.href)}
+                  onClick={(e) => {
+                    handleSectionNav(e, l.href);
+                    if (!l.href.startsWith("#")) setOpen(false);
+                  }}
+                  className="border-b border-zinc-800 py-4 text-center font-sans text-xl font-semibold text-white transition hover:text-violet-300"
+                >
+                  {l.label}
+                </Link>
+              ))}
+              <button
+                type="button"
+                onClick={goLogin}
+                className="border-b border-zinc-800 py-4 text-center font-sans text-xl font-semibold text-white/80 transition hover:text-white"
+              >
+                Login
+              </button>
+              <div className="px-4 py-6">
+                <Link
+                  to="/register"
+                  onClick={() => setOpen(false)}
+                  className="landing-tap flex w-full items-center justify-center rounded-full bg-violet-600 py-3 text-center font-sans text-sm font-semibold text-white transition hover:bg-violet-700"
+                >
+                  Join Community
+                </Link>
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

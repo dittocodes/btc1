@@ -1,0 +1,598 @@
+{
+  "scrollPlan": {
+    "heroH": 844,
+    "sceneH": 844,
+    "sceneTop": 0,
+    "targets": [
+      1164.72,
+      1249.12,
+      1333.52
+    ]
+  },
+  "snapshots": [
+    {
+      "targetScroll": 1164.72,
+      "metrics": {
+        "scrollY": 1165,
+        "whoFound": true,
+        "panelBg": "rgb(17, 17, 17)",
+        "panelOpacity": 0.665755,
+        "panelTransform": "none",
+        "visibleHeadline": "Not just more developers.",
+        "headlineFontSize": "29.25px",
+        "headlineOpacity": 1,
+        "headlineTop": 403.828125,
+        "headlineBottom": 468.171875,
+        "headlineClipped": false,
+        "labelVisible": true,
+        "taglineVisible": false,
+        "photosInView": 4,
+        "photosTotal": 12,
+        "photosClipped": 0,
+        "photoDetails": [
+          {
+            "opacity": 1,
+            "width": 121.21455383300781,
+            "height": 142.57254028320312,
+            "left": 1.1896016597747803,
+            "right": 122.40415549278259,
+            "top": 30.913301467895508,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 111.82939147949219,
+            "height": 132.8009490966797,
+            "left": 211.47593688964844,
+            "right": 323.3053283691406,
+            "top": 26.51107406616211,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 105.46080017089844,
+            "height": 132.21929931640625,
+            "left": 5.066473960876465,
+            "right": 110.5272741317749,
+            "top": 650.2742309570312,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 125.55712890625,
+            "height": 145.927734375,
+            "left": 209.612060546875,
+            "right": 335.169189453125,
+            "top": 661.73095703125,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          }
+        ],
+        "mobileWrapOpacity": null,
+        "isBlankBlack": false,
+        "verticalFillPct": 7.623667061611375
+      }
+    },
+    {
+      "targetScroll": 1249.12,
+      "metrics": {
+        "scrollY": 1249,
+        "whoFound": true,
+        "panelBg": "rgb(17, 17, 17)",
+        "panelOpacity": 1,
+        "panelTransform": "none",
+        "visibleHeadline": "Not just more developers.",
+        "headlineFontSize": "29.25px",
+        "headlineOpacity": 1,
+        "headlineTop": 403.828125,
+        "headlineBottom": 468.171875,
+        "headlineClipped": false,
+        "labelVisible": true,
+        "taglineVisible": false,
+        "photosInView": 4,
+        "photosTotal": 12,
+        "photosClipped": 0,
+        "photoDetails": [
+          {
+            "opacity": 1,
+            "width": 122.70417785644531,
+            "height": 143.7309112548828,
+            "left": 0.4447892904281616,
+            "right": 123.14896714687347,
+            "top": 32.48182678222656,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 111.77250671386719,
+            "height": 132.7579345703125,
+            "left": 211.50437927246094,
+            "right": 323.2768859863281,
+            "top": 26.562345504760742,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 104.42216491699219,
+            "height": 131.4241943359375,
+            "left": 5.585794448852539,
+            "right": 110.00795936584473,
+            "top": 649.2318115234375,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 127.23182678222656,
+            "height": 147.20318603515625,
+            "left": 208.7747039794922,
+            "right": 336.00653076171875,
+            "top": 660.2552490234375,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          }
+        ],
+        "mobileWrapOpacity": null,
+        "isBlankBlack": false,
+        "verticalFillPct": 7.623667061611375
+      }
+    },
+    {
+      "targetScroll": 1333.52,
+      "metrics": {
+        "scrollY": 1334,
+        "whoFound": true,
+        "panelBg": "rgb(17, 17, 17)",
+        "panelOpacity": 1,
+        "panelTransform": "none",
+        "visibleHeadline": "Not just more developers.",
+        "headlineFontSize": "29.25px",
+        "headlineOpacity": 1,
+        "headlineTop": 403.828125,
+        "headlineBottom": 468.171875,
+        "headlineClipped": false,
+        "labelVisible": true,
+        "taglineVisible": false,
+        "photosInView": 4,
+        "photosTotal": 12,
+        "photosClipped": 0,
+        "photoDetails": [
+          {
+            "opacity": 1,
+            "width": 125.16693115234375,
+            "height": 145.62899780273438,
+            "left": -0.786591649055481,
+            "right": 124.38033950328827,
+            "top": 35.14603042602539,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 109.39930725097656,
+            "height": 130.9517059326172,
+            "left": 212.6909637451172,
+            "right": 322.09027099609375,
+            "top": 28.693645477294922,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 106.01318359375,
+            "height": 132.640625,
+            "left": 4.790282249450684,
+            "right": 110.80346584320068,
+            "top": 650.8336181640625,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 126.80763244628906,
+            "height": 146.881103515625,
+            "left": 208.98680114746094,
+            "right": 335.79443359375,
+            "top": 660.6298217773438,
+            "inView": true,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          },
+          {
+            "opacity": 1,
+            "width": 0,
+            "height": 0,
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "inView": false,
+            "clipped": false
+          }
+        ],
+        "mobileWrapOpacity": null,
+        "isBlankBlack": false,
+        "verticalFillPct": 7.623667061611375
+      }
+    }
+  ],
+  "best": {
+    "targetScroll": 1164.72,
+    "metrics": {
+      "scrollY": 1165,
+      "whoFound": true,
+      "panelBg": "rgb(17, 17, 17)",
+      "panelOpacity": 0.665755,
+      "panelTransform": "none",
+      "visibleHeadline": "Not just more developers.",
+      "headlineFontSize": "29.25px",
+      "headlineOpacity": 1,
+      "headlineTop": 403.828125,
+      "headlineBottom": 468.171875,
+      "headlineClipped": false,
+      "labelVisible": true,
+      "taglineVisible": false,
+      "photosInView": 4,
+      "photosTotal": 12,
+      "photosClipped": 0,
+      "photoDetails": [
+        {
+          "opacity": 1,
+          "width": 121.21455383300781,
+          "height": 142.57254028320312,
+          "left": 1.1896016597747803,
+          "right": 122.40415549278259,
+          "top": 30.913301467895508,
+          "inView": true,
+          "clipped": false
+        },
+        {
+          "opacity": 1,
+          "width": 111.82939147949219,
+          "height": 132.8009490966797,
+          "left": 211.47593688964844,
+          "right": 323.3053283691406,
+          "top": 26.51107406616211,
+          "inView": true,
+          "clipped": false
+        },
+        {
+          "opacity": 1,
+          "width": 105.46080017089844,
+          "height": 132.21929931640625,
+          "left": 5.066473960876465,
+          "right": 110.5272741317749,
+          "top": 650.2742309570312,
+          "inView": true,
+          "clipped": false
+        },
+        {
+          "opacity": 1,
+          "width": 125.55712890625,
+          "height": 145.927734375,
+          "left": 209.612060546875,
+          "right": 335.169189453125,
+          "top": 661.73095703125,
+          "inView": true,
+          "clipped": false
+        },
+        {
+          "opacity": 1,
+          "width": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "inView": false,
+          "clipped": false
+        },
+        {
+          "opacity": 1,
+          "width": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "inView": false,
+          "clipped": false
+        },
+        {
+          "opacity": 1,
+          "width": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "inView": false,
+          "clipped": false
+        },
+        {
+          "opacity": 1,
+          "width": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "inView": false,
+          "clipped": false
+        },
+        {
+          "opacity": 1,
+          "width": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "inView": false,
+          "clipped": false
+        },
+        {
+          "opacity": 1,
+          "width": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "inView": false,
+          "clipped": false
+        },
+        {
+          "opacity": 1,
+          "width": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "inView": false,
+          "clipped": false
+        },
+        {
+          "opacity": 1,
+          "width": 0,
+          "height": 0,
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "inView": false,
+          "clipped": false
+        }
+      ],
+      "mobileWrapOpacity": null,
+      "isBlankBlack": false,
+      "verticalFillPct": 7.623667061611375
+    }
+  }
+}

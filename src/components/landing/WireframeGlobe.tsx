@@ -1,4 +1,5 @@
 import { useRef, useEffect } from "react";
+import { useLandingBootState } from "@/contexts/LandingBootContext";
 
 type WireframeGlobeProps = {
   variant?: "dark" | "light";
@@ -6,10 +7,13 @@ type WireframeGlobeProps = {
 };
 
 export function WireframeGlobe({ variant = "dark", className = "" }: WireframeGlobeProps) {
+  const { paused } = useLandingBootState();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>();
 
   useEffect(() => {
+    if (paused) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -139,7 +143,7 @@ export function WireframeGlobe({ variant = "dark", className = "" }: WireframeGl
       window.removeEventListener("resize", resize);
       if (animRef.current) cancelAnimationFrame(animRef.current);
     };
-  }, [variant]);
+  }, [variant, paused]);
 
   return <canvas ref={canvasRef} className={`w-full h-full block ${className}`} aria-hidden />;
 }

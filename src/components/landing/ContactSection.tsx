@@ -101,7 +101,7 @@ const BookingCalendar: React.FC<BookingCalendarProps> = ({
 
   return (
     <div className="flex flex-col lg:flex-row gap-0 bg-zinc-900 rounded-2xl overflow-hidden border border-white/10">
-      <div className="p-6 border-b lg:border-b-0 lg:border-r border-white/10 lg:w-56 flex-shrink-0">
+      <div className="w-full flex-shrink-0 border-b border-white/10 p-6 py-4 max-md:w-full lg:w-56 lg:border-b-0 lg:border-r">
         <div
           className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-white text-xs mb-4"
           style={{ background: "linear-gradient(135deg, #7C3AED, #4F46E5)" }}
@@ -189,7 +189,7 @@ const BookingCalendar: React.FC<BookingCalendarProps> = ({
                 whileHover={avail ? { scale: 1.1 } : {}}
                 whileTap={avail ? { scale: 0.95 } : {}}
                 className={`
-                  relative aspect-square flex items-center justify-center rounded-xl text-sm font-semibold transition-all duration-150
+                  relative flex aspect-square min-h-[clamp(38px,11vw,44px)] min-w-[clamp(38px,11vw,44px)] items-center justify-center rounded-xl text-sm font-semibold transition-all duration-150
                   ${!avail ? "text-zinc-700 cursor-not-allowed" : ""}
                   ${avail && !sel && !todayFlag ? "text-white hover:bg-violet-600/20 hover:text-violet-300 cursor-pointer" : ""}
                   ${sel ? "bg-white text-zinc-900 shadow-lg" : ""}
@@ -238,13 +238,13 @@ const BookingCalendar: React.FC<BookingCalendarProps> = ({
                 ))}
               </div>
             </div>
-            <div className="space-y-2 overflow-y-auto" style={{ maxHeight: 320 }}>
+            <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto max-md:grid-cols-2 md:space-y-2 md:grid-cols-1">
               {availableSlots.map((slot) => (
                 <motion.button
                   key={slot}
                   type="button"
                   onClick={() => onDateTimeSelect(selectedDate, slot)}
-                  className="w-full py-2.5 rounded-xl text-sm font-semibold border transition-all duration-150"
+                  className="w-full rounded-xl border py-3 text-xs font-semibold transition-all duration-150 max-md:py-3 md:py-2.5 md:text-sm"
                   style={{
                     backgroundColor: selectedTime === slot ? "white" : "transparent",
                     color: selectedTime === slot ? "#0a0a0a" : "rgba(255,255,255,0.7)",
@@ -409,11 +409,11 @@ const BookingFormStep: React.FC<BookingFormStepProps> = ({
           .
         </p>
 
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-col-reverse gap-3 pt-2 max-md:w-full md:flex-row md:items-center md:justify-between">
           <button
             type="button"
             onClick={onBack}
-            className="text-zinc-400 hover:text-white font-medium text-sm transition-colors flex items-center gap-1.5"
+            className="landing-tap flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 py-3 text-sm font-medium text-zinc-400 transition-colors hover:text-white max-md:w-full md:w-auto md:border-0 md:py-0"
           >
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -423,7 +423,7 @@ const BookingFormStep: React.FC<BookingFormStepProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-6 py-2.5 rounded-xl font-bold text-sm text-zinc-900 bg-white hover:bg-zinc-100 disabled:opacity-60 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+            className="landing-tap flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-zinc-900 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 max-md:order-first md:py-2.5"
           >
             {isSubmitting ? (
               <>
@@ -527,7 +527,7 @@ export const ContactSection: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-24 px-6" style={{ background: "#0f0f0f" }}>
+    <section id="contact" className="px-4 py-12 md:px-6 md:py-24" style={{ background: "#0f0f0f" }}>
       <div className="max-w-5xl mx-auto">
         <motion.div
           className="text-center mb-16"
@@ -541,7 +541,7 @@ export const ContactSection: React.FC = () => {
             <div className="w-2 h-2 rounded-full bg-violet-400" />
           </div>
           <h2
-            className="font-black text-white mb-4"
+            className="mb-4 font-black text-white max-md:text-[clamp(28px,7vw,38px)]"
             style={{ fontFamily: "Space Grotesk", fontSize: "clamp(36px, 5.5vw, 64px)", lineHeight: 1 }}
           >
             Let&apos;s talk about
@@ -557,7 +557,7 @@ export const ContactSection: React.FC = () => {
               what you&apos;re building.
             </span>
           </h2>
-          <p className="text-zinc-400 text-lg max-w-xl mx-auto">
+          <p className="mx-auto max-w-xs text-center text-sm text-zinc-400 max-md:max-w-xs md:max-w-xl md:text-lg">
             Whether you&apos;re looking to join BTC, partner with us, speak at an event, or just say hello — we&apos;d
             love to hear from you.
           </p>
@@ -604,15 +604,15 @@ export const ContactSection: React.FC = () => {
           ) : (
             <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               {mode === "idle" && (
-                <motion.div className="grid md:grid-cols-2 gap-5">
+                <motion.div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-5">
                   <motion.button
                     type="button"
-                    className="p-8 rounded-2xl border border-white/10 text-left hover:border-violet-400/50 hover:bg-violet-950/20 transition-all duration-300 group"
+                    className="w-full rounded-2xl border border-white/10 p-6 text-left transition-all duration-300 hover:border-violet-400/50 hover:bg-violet-950/20 group max-md:w-full md:p-8"
                     onClick={() => setMode("booking")}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.99 }}
                   >
-                    <div className="w-12 h-12 rounded-xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center mb-5 group-hover:bg-violet-600/30 transition-colors">
+                    <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-violet-500/30 bg-violet-600/20 transition-colors group-hover:bg-violet-600/30 max-md:h-11 max-md:w-11">
                       <svg className="w-6 h-6 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
                           strokeLinecap="round"
@@ -622,7 +622,7 @@ export const ContactSection: React.FC = () => {
                         />
                       </svg>
                     </div>
-                    <h3 className="text-white font-bold text-xl mb-2" style={{ fontFamily: "Space Grotesk" }}>
+                    <h3 className="mb-2 text-lg font-bold text-white max-md:text-lg md:text-xl" style={{ fontFamily: "Space Grotesk" }}>
                       Book a Call
                     </h3>
                     <p className="text-zinc-400 text-sm leading-relaxed">
@@ -638,12 +638,12 @@ export const ContactSection: React.FC = () => {
 
                   <motion.button
                     type="button"
-                    className="p-8 rounded-2xl border border-white/10 text-left hover:border-violet-400/50 hover:bg-violet-950/20 transition-all duration-300 group"
+                    className="w-full rounded-2xl border border-white/10 p-6 text-left transition-all duration-300 hover:border-violet-400/50 hover:bg-violet-950/20 group max-md:w-full md:p-8"
                     onClick={() => setMode("message")}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.99 }}
                   >
-                    <div className="w-12 h-12 rounded-xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center mb-5 group-hover:bg-violet-600/30 transition-colors">
+                    <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-violet-500/30 bg-violet-600/20 transition-colors group-hover:bg-violet-600/30 max-md:h-11 max-md:w-11">
                       <svg className="w-6 h-6 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
                           strokeLinecap="round"
@@ -653,7 +653,7 @@ export const ContactSection: React.FC = () => {
                         />
                       </svg>
                     </div>
-                    <h3 className="text-white font-bold text-xl mb-2" style={{ fontFamily: "Space Grotesk" }}>
+                    <h3 className="mb-2 text-lg font-bold text-white max-md:text-lg md:text-xl" style={{ fontFamily: "Space Grotesk" }}>
                       Send a Message
                     </h3>
                     <p className="text-zinc-400 text-sm leading-relaxed">
@@ -718,7 +718,7 @@ export const ContactSection: React.FC = () => {
                       Send us a message
                     </h3>
                     <form onSubmit={handleSubmit(handleContactSubmit)} className="space-y-5">
-                      <div className="grid sm:grid-cols-2 gap-5">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                         <div>
                           <label className="text-zinc-300 text-sm font-medium mb-2 block">
                             Full Name <span className="text-red-400">*</span>
@@ -772,17 +772,17 @@ export const ContactSection: React.FC = () => {
                         </label>
                         <textarea
                           {...register("message")}
-                          className={inputClass}
+                          className={`${inputClass} min-h-[100px] md:min-h-[120px]`}
                           rows={5}
                           placeholder="Tell us what you'd like to discuss or share..."
-                          style={{ resize: "vertical", minHeight: 120 }}
+                          style={{ resize: "vertical" }}
                         />
                         {errors.message && <p className="mt-1.5 text-red-400 text-xs">{errors.message.message}</p>}
                       </div>
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full py-3.5 rounded-xl font-bold text-white text-base disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2"
+                        className="landing-tap flex w-full items-center justify-center gap-2 rounded-xl py-4 text-base font-bold text-white transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60"
                         style={{ background: "linear-gradient(135deg, #7C3AED, #6D28D9)" }}
                       >
                         {isSubmitting ? (
@@ -818,7 +818,7 @@ export const ContactSection: React.FC = () => {
 
         {mode === "idle" && (
           <motion.div
-            className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-12 pt-10 border-t border-white/8"
+            className="mt-12 flex flex-col gap-5 border-t border-white/8 pt-6 max-md:gap-5 max-md:pt-6 sm:grid sm:grid-cols-3 sm:gap-6 sm:pt-10"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
           >
@@ -827,8 +827,8 @@ export const ContactSection: React.FC = () => {
               { label: "Follow us", value: "@BTC_Bengaluru", icon: "𝕏" },
               { label: "Office", value: "Koramangala, Bengaluru, Karnataka 560034", icon: "📍" },
             ].map((item) => (
-              <div key={item.label} className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0 text-base">
+              <div key={item.label} className="flex w-full items-start gap-3">
+                <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-white/5 text-base">
                   {item.icon}
                 </div>
                 <div>

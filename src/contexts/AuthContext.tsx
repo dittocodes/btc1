@@ -1,10 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import { User, currentUserId, getUser, users, Role } from "@/mocks/users";
 import { authApi } from "@/api/auth";
-import { clearAuthToken, hasAuthToken, isDemoMode, setAuthToken } from "@/lib/demoMode";
+import {
+  canAccessAppWithoutLogin,
+  clearAuthToken,
+  hasAuthToken,
+  isDemoMode,
+  setAuthToken,
+} from "@/lib/demoMode";
+import { clearPreviewAccess, hasPreviewAccess } from "@/lib/previewAccess";
 
 function initialUserId(): string {
-  if (isDemoMode || !hasAuthToken()) return currentUserId;
+  if (canAccessAppWithoutLogin() || !hasAuthToken()) return currentUserId;
   return "";
 }
 
@@ -53,11 +60,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [userId, setUserId] = useState(initialUserId);
   const [profilePatch, setProfilePatch] = useState<Partial<User>>({});
   const [apiUser, setApiUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(!isDemoMode && hasAuthToken());
+  const [loading, setLoading] = useState(!canAccessAppWithoutLogin() && hasAuthToken());
   const [isApiSession, setIsApiSession] = useState(false);
 
   const refreshFromApi = useCallback(async () => {
-    if (isDemoMode || !hasAuthToken()) {
+    if (canAccessAppWithoutLogin() || !hasAuthToken()) {
       setApiUser(null);
       setIsApiSession(false);
       setLoading(false);
@@ -92,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setApiUser(null);
         setIsApiSession(false);
         setProfilePatch({});
-        setUserId(isDemoMode ? currentUserId : "");
+        setUserId(canAccessAppWithoutLogin() ? currentUserId : "");
       }
     };
     window.addEventListener("storage", onStorage);
@@ -100,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshFromApi]);
 
   useEffect(() => {
-    if (isDemoMode || !hasAuthToken()) return;
+    if (canAccessAppWithoutLogin() || !hasAuthToken()) return;
     const refreshIntervalMs = 45 * 60 * 1000;
     const id = window.setInterval(async () => {
       try {
@@ -143,6 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setApiUser(null);
     setIsApiSession(false);
     setProfilePatch({});
+    if (hasPreviewAccess()) clearPreviewAccess();
     setUserId(isDemoMode ? currentUserId : "");
   }, []);
 
@@ -163,7 +171,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const baseUser = apiUser ?? (userId ? getUser(userId) : getUser(currentUserId));
   const user = useMemo(() => ({ ...baseUser, ...profilePatch }), [baseUser, profilePatch]);
 
-  const isAuthenticated = isDemoMode || Boolean(apiUser) || (hasAuthToken() && !loading);
+  const isAuthenticated =
+    canAccessAppWithoutLogin() || Boolean(apiUser) || (hasAuthToken() && !loading);
 
   return (
     <AuthContext.Provider

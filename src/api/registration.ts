@@ -20,7 +20,7 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
   return data as T;
 }
 
-export type SendOtpResponse = { ok?: boolean; message?: string };
+export type SendOtpResponse = { ok?: boolean; message?: string; dev_code?: string | null };
 export type VerifyOtpResponse = { verified?: boolean };
 export type SubmitApplicationPayload = {
   email: string;
