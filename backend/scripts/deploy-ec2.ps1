@@ -53,7 +53,7 @@ try {
     Pop-Location
 }
 
-Write-Host "Uploading to $target:$remoteDir ..."
+Write-Host "Uploading to ${target}:${remoteDir} ..."
 & ssh @sshArgs $target "mkdir -p '$remoteDir'"
 if ($LASTEXITCODE -ne 0) { throw "ssh mkdir failed" }
 
