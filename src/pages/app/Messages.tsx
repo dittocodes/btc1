@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { users } from "@/mocks/users";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { getUser } from "@/mocks/users";
+import { getUserSafe, profilePath } from "@/lib/userUtils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -14,8 +14,8 @@ import { cn } from "@/lib/utils";
 export default function Messages() {
   const { user } = useAuth();
   const { conversations: seedConversations } = useConversations();
-  const [convos, setConvos] = useState(seedConversations);
-  useEffect(() => setConvos(seedConversations), [seedConversations]);
+  const [convos, setConvos] = useState(seedConversations.filter((c) => c?.id && c?.withId));
+  useEffect(() => setConvos(seedConversations.filter((c) => c?.id && c?.withId)), [seedConversations]);
   const [activeId, setActiveId] = useState(convos[0]?.id ?? "");
   const [draft, setDraft] = useState("");
   const [filter, setFilter] = useState("");
@@ -35,7 +35,7 @@ export default function Messages() {
     );
   }
   const filtered = convos.filter((c) => {
-    const u = getUser(c.withId);
+    const u = getUserSafe(c.withId);
     const q = filter.toLowerCase();
     return !q || u.name.toLowerCase().includes(q) || c.preview.toLowerCase().includes(q);
   });
@@ -121,7 +121,7 @@ export default function Messages() {
           </div>
           <div className="flex-1 overflow-y-auto">
             {filtered.map((c) => {
-              const u = getUser(c.withId);
+              const u = getUserSafe(c.withId);
               const isActive = c.id === activeId;
               return (
                 <button
@@ -165,7 +165,7 @@ export default function Messages() {
           <ThreadHeader withId={active.withId} context={active.context} />
           <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4">
             {active.messages.map((m) => {
-              const sender = getUser(m.fromId);
+              const sender = getUserSafe(m.fromId);
               return (
                 <div
                   key={m.id}
@@ -253,7 +253,7 @@ function NewConvoDialog({
 }
 
 function ThreadHeader({ withId, context }: { withId: string; context?: string }) {
-  const u = getUser(withId);
+  const u = getUserSafe(withId);
   return (
     <div className="px-5 py-3 border-b flex items-center gap-3">
       <Avatar className="h-10 w-10">

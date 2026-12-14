@@ -22,19 +22,19 @@ export function calculateCompleteness(user: User, roleProfile?: Record<string, u
   const needsGithub = ["developer", "designer", "student"].includes(user.role);
   add("github", "GitHub connected", 15, !needsGithub || !!(user.links?.github) || !!(roleProfile?.github_verified));
   add("phone", "Phone number", 5, !!(roleProfile?.phone));
-  add("skills", "At least 3 skills", 10, user.skills.length >= 3);
-  add("openTo", "At least 2 open-to tags", 5, user.openTo.length >= 2);
+  add("skills", "At least 3 skills", 10, (user.skills?.length ?? 0) >= 3);
+  add("openTo", "At least 2 open-to tags", 5, (user.openTo?.length ?? 0) >= 2);
 
   const roleItems: Record<Role, () => void> = {
     founder: () => {
-      add("startup", "Startup name", 5, !!user.startup?.name);
+      add("startup", "Startup name", 5, !!(user.startup?.name || user.company));
       add("stage", "Startup stage", 5, !!user.startup?.stage);
-      add("sector", "Sector", 5, !!(roleProfile?.sector));
-      add("problem", "Problem statement", 5, !!(roleProfile?.problem));
-      add("funding", "Funding status", 5, !!(roleProfile?.funding));
+      add("sector", "Sector / interests", 5, !!(roleProfile?.sector) || (user.openTo?.length ?? 0) >= 1);
+      add("problem", "Problem statement", 5, !!(roleProfile?.problem) || (user.bio?.length ?? 0) > 50);
+      add("funding", "Funding status", 5, !!(roleProfile?.funding) || !!user.startup?.stage);
     },
     developer: () => {
-      add("stack", "Tech stack ≥5", 10, user.skills.length >= 5);
+      add("stack", "Tech stack ≥5", 10, (user.skills?.length ?? 0) >= 5);
       add("exp", "Experience level", 5, !!(roleProfile?.experience));
       add("spec", "Specialization", 5, !!(roleProfile?.specialization));
       add("yrs", "Years experience", 5, !!(roleProfile?.yearsExperience));
@@ -60,7 +60,7 @@ export function calculateCompleteness(user: User, roleProfile?: Record<string, u
       add("uni", "University", 5, !!user.studentInfo?.university);
       add("year", "Graduation year", 5, !!user.studentInfo?.year);
       add("major", "Major", 5, !!user.studentInfo?.major);
-      add("skills", "Skills ≥3", 10, user.skills.length >= 3);
+      add("skills", "Skills ≥3", 10, (user.skills?.length ?? 0) >= 3);
     },
     admin: () => {},
   };

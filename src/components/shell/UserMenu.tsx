@@ -9,6 +9,7 @@ const Settings = Gear;
 const Repeat = ArrowsLeftRight;
 const BadgeCheck = SealCheck;
 import { Role } from "@/mocks/users";
+import { userInitial } from "@/lib/userUtils";
 
 const ROLES: Role[] = ["founder", "developer", "investor", "designer", "mentor", "student", "admin"];
 
@@ -29,7 +30,7 @@ export function UserMenu() {
         <button className="flex items-center gap-2 rounded-full hover:bg-muted px-1 py-1 transition-colors">
           <Avatar className="h-8 w-8 ring-2 ring-primary/20">
             <AvatarImage src={user.avatarUrl} />
-            <AvatarFallback>{user.name[0]}</AvatarFallback>
+            <AvatarFallback>{userInitial(user.name)}</AvatarFallback>
           </Avatar>
         </button>
       </DropdownMenuTrigger>

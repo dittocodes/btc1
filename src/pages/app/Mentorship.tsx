@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useMentorsList } from "@/hooks/domainQueries";
-import { getUser } from "@/mocks/users";
+import { getUserSafe } from "@/lib/userUtils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -27,7 +27,7 @@ export default function Mentorship() {
       const availability = previewAvail.length ? previewAvail : m.availability;
       return { ...m, availability, tags: m.expertise };
     });
-    return getMatchedContent(enriched, user, smartMatch);
+    return getMatchedContent(enriched, user, smartMatch, "mentor");
   }, [smartMatch, user, mentors]);
   const body = (
     <div className="container-wide py-8 space-y-6">
@@ -51,8 +51,8 @@ export default function Mentorship() {
         />
       ) : (
       <div className="space-y-4">
-        {list.map((m, i) => {
-          const u = getUser(m.userId);
+        {list.filter((m) => m.userId).map((m, i) => {
+          const u = getUserSafe(m.userId);
           const isOpen = open === m.userId;
           return (
             <motion.div key={m.userId} layout layoutId={`mentor-${m.userId}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
@@ -100,7 +100,7 @@ export default function Mentorship() {
                   <div className="p-6 border-t md:border-t-0 md:border-l text-center md:min-w-[180px] flex flex-col justify-center items-center gap-2">
                     {smartMatch && <MatchScoreRing score={m._matchScore} size={48} />}
                     <div className="text-xs text-muted-foreground uppercase tracking-wider">From</div>
-                    <div className="text-2xl font-bold flex items-center justify-center"><CurrencyInr className="h-5 w-5" />{m.pricePerHour.toLocaleString()}</div>
+                    <div className="text-2xl font-bold flex items-center justify-center"><CurrencyInr className="h-5 w-5" />{(m.pricePerHour ?? 0).toLocaleString()}</div>
                     <div className="text-xs text-muted-foreground">per hour</div>
                     <Button asChild className="mt-2 bg-gradient-purple shadow-button">
                       <Link to={`/app/mentorship/${m.userId}/book`}>Book session</Link>

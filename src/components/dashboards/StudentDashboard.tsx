@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Student, Trophy, Suitcase, Code, Chalkboard, ChatTeardropDots, Lightning } from "@phosphor-icons/react";
 import { useAuth } from "@/contexts/AuthContext";
+import { firstName } from "@/lib/userUtils";
 import { DashboardLayout, WelcomeBar, QuickStats, PriorityActions, SidebarWidget } from "./_shared";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -13,7 +14,7 @@ export function StudentDashboard() {
     <DashboardLayout
       welcome={
         <WelcomeBar
-          greeting={`Hey ${user.name.split(" ")[0]} 🎓`}
+          greeting={`Hey ${firstName(user.name)} 🎓`}
           subtitle={`${s?.major ?? "CS"} · ${s?.year ?? "Senior"} @ ${s?.university ?? "—"}. 4 internships match your profile this week.`}
           ctaLabel="Find internships"
           ctaTo="/app/talent"

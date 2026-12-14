@@ -1,0 +1,1891 @@
+[
+  [
+    "events",
+    "e1",
+    {
+      "id": "e1",
+      "slug": "demo-day-7",
+      "title": "BTC Demo Day #7",
+      "category": "Demo Day",
+      "hostId": "u3",
+      "date": "2026-05-02T15:00:00",
+      "duration": "3 hours",
+      "location": "91Springboard, Koramangala",
+      "online": false,
+      "cover": "var(--gradient-demo)",
+      "emoji": "🚀",
+      "desc": "12 startups. 5 minutes each. 40+ investors in the room. Our flagship quarterly showcase.",
+      "rsvpCount": 284,
+      "capacity": 350,
+      "price": 0,
+      "featured": true,
+      "agenda": [
+        {
+          "time": "3:00 PM",
+          "title": "Doors open + networking"
+        },
+        {
+          "time": "3:30 PM",
+          "title": "Opening keynote",
+          "speaker": "Anita Rao, Blume"
+        },
+        {
+          "time": "4:00 PM",
+          "title": "Pitches — Batch A (6 startups)"
+        },
+        {
+          "time": "5:00 PM",
+          "title": "Break + investor mixer"
+        },
+        {
+          "time": "5:30 PM",
+          "title": "Pitches — Batch B (6 startups)"
+        },
+        {
+          "time": "6:30 PM",
+          "title": "Awards + closing"
+        }
+      ],
+      "speakers": [
+        "u3",
+        "u5",
+        "u1"
+      ]
+    }
+  ],
+  [
+    "events",
+    "e2",
+    {
+      "id": "e2",
+      "slug": "rust-systems-workshop",
+      "title": "Building distributed systems in Rust",
+      "category": "Workshop",
+      "hostId": "u2",
+      "date": "2026-04-26T10:00:00",
+      "duration": "4 hours",
+      "location": "Online",
+      "online": true,
+      "cover": "linear-gradient(135deg, hsl(32 95% 44%), hsl(330 81% 60%))",
+      "emoji": "🦀",
+      "desc": "Hands-on workshop. Build a toy Raft implementation by lunch.",
+      "rsvpCount": 142,
+      "capacity": 200,
+      "price": 499
+    }
+  ],
+  [
+    "events",
+    "e3",
+    {
+      "id": "e3",
+      "slug": "fintech-meetup-april",
+      "title": "Bengaluru Fintech Meetup",
+      "category": "Meetup",
+      "hostId": "u1",
+      "date": "2026-04-29T18:30:00",
+      "duration": "2 hours",
+      "location": "WeWork Galaxy, Residency Rd",
+      "online": false,
+      "cover": "linear-gradient(135deg, hsl(262 83% 58%), hsl(258 90% 66%))",
+      "emoji": "💸",
+      "desc": "Casual meetup for fintech founders, operators, and investors. Drinks on us.",
+      "rsvpCount": 89,
+      "capacity": 120,
+      "price": 0
+    }
+  ],
+  [
+    "events",
+    "e4",
+    {
+      "id": "e4",
+      "slug": "climate-hack-2026",
+      "title": "Climate Hack Bengaluru",
+      "category": "Hackathon",
+      "hostId": "u4",
+      "date": "2026-05-10T09:00:00",
+      "duration": "48 hours",
+      "location": "IIIT-B Campus",
+      "online": false,
+      "cover": "linear-gradient(135deg, hsl(160 84% 30%), hsl(173 80% 36%))",
+      "emoji": "🌍",
+      "desc": "Build something for the planet. ₹5L in prizes. Mentors from Recykal, Ather, ePlane.",
+      "rsvpCount": 312,
+      "capacity": 400,
+      "price": 0
+    }
+  ],
+  [
+    "events",
+    "e5",
+    {
+      "id": "e5",
+      "slug": "office-hours-meera",
+      "title": "Office Hours with Meera Iyer",
+      "category": "Office Hours",
+      "hostId": "u5",
+      "date": "2026-04-25T16:00:00",
+      "duration": "1 hour",
+      "location": "Online",
+      "online": true,
+      "cover": "linear-gradient(135deg, hsl(258 90% 66%), hsl(239 84% 67%))",
+      "emoji": "☕",
+      "desc": "8 founders, 5 minutes each. Bring your hardest engineering org question.",
+      "rsvpCount": 8,
+      "capacity": 8,
+      "price": 0
+    }
+  ],
+  [
+    "events",
+    "e6",
+    {
+      "id": "e6",
+      "slug": "ai-panel-may",
+      "title": "The State of Indian AI",
+      "category": "Panel",
+      "hostId": "u3",
+      "date": "2026-05-15T19:00:00",
+      "duration": "90 min",
+      "location": "Microsoft, Bagmane",
+      "online": false,
+      "cover": "linear-gradient(135deg, hsl(263 70% 18%), hsl(262 83% 58%))",
+      "emoji": "🤖",
+      "desc": "4 founders, 1 investor, no slides. Just brutally honest takes.",
+      "rsvpCount": 178,
+      "capacity": 250,
+      "price": 199,
+      "speakers": [
+        "u3",
+        "u10",
+        "u15",
+        "u16"
+      ]
+    }
+  ],
+  [
+    "events",
+    "e7",
+    {
+      "id": "e7",
+      "slug": "design-systems-jam",
+      "title": "Design Systems Jam",
+      "category": "Workshop",
+      "hostId": "u4",
+      "date": "2026-04-30T17:00:00",
+      "duration": "3 hours",
+      "location": "Atlassian, MG Road",
+      "online": false,
+      "cover": "linear-gradient(135deg, hsl(330 81% 60%), hsl(258 90% 66%))",
+      "emoji": "🎨",
+      "desc": "Hands-on rebuild of a real product's component library. Bring a laptop.",
+      "rsvpCount": 64,
+      "capacity": 80,
+      "price": 299,
+      "speakers": [
+        "u4",
+        "u11"
+      ]
+    }
+  ],
+  [
+    "events",
+    "e8",
+    {
+      "id": "e8",
+      "slug": "founder-fireside-neha",
+      "title": "Founder Fireside: Neha Reddy (Riff)",
+      "category": "Meetup",
+      "hostId": "u15",
+      "date": "2026-05-06T19:00:00",
+      "duration": "75 min",
+      "location": "WeWork Galaxy",
+      "online": false,
+      "cover": "linear-gradient(135deg, hsl(258 90% 66%), hsl(330 81% 60%))",
+      "emoji": "🎙️",
+      "desc": "How Riff went from 0 to ₹2.4Cr ARR in 11 months — bootstrapped, then raised.",
+      "rsvpCount": 96,
+      "capacity": 140,
+      "price": 0,
+      "speakers": [
+        "u15",
+        "u3"
+      ]
+    }
+  ],
+  [
+    "events",
+    "e9",
+    {
+      "id": "e9",
+      "slug": "vc-only-q2-mixer",
+      "title": "VC-Only Q2 Mixer",
+      "category": "Meetup",
+      "hostId": "u3",
+      "date": "2026-05-12T19:30:00",
+      "duration": "2 hours",
+      "location": "Soho House, Juhu (Bengaluru pop-up)",
+      "online": false,
+      "cover": "linear-gradient(135deg, hsl(263 70% 18%), hsl(258 90% 66%))",
+      "emoji": "🥃",
+      "desc": "Closed-door investor-only mixer. No founders, no decks, just deal flow chat.",
+      "rsvpCount": 38,
+      "capacity": 60,
+      "price": 0,
+      "speakers": [
+        "u3",
+        "u10",
+        "u17"
+      ]
+    }
+  ],
+  [
+    "events",
+    "e10",
+    {
+      "id": "e10",
+      "slug": "intro-to-llm-finetuning",
+      "title": "Intro to LLM Fine-tuning",
+      "category": "Workshop",
+      "hostId": "u16",
+      "date": "2026-05-04T10:00:00",
+      "duration": "5 hours",
+      "location": "Online",
+      "online": true,
+      "cover": "linear-gradient(135deg, hsl(263 70% 18%), hsl(191 91% 36%))",
+      "emoji": "🧠",
+      "desc": "LoRA, QLoRA, evals. Bring an Indic dataset. 50 seats, beginners welcome.",
+      "rsvpCount": 142,
+      "capacity": 200,
+      "price": 999,
+      "speakers": [
+        "u16"
+      ]
+    }
+  ],
+  [
+    "talent",
+    "j1",
+    {
+      "id": "j1",
+      "type": "job",
+      "title": "Founding Backend Engineer",
+      "company": "NexaPay",
+      "posterId": "u1",
+      "logo": "💸",
+      "location": "Bengaluru",
+      "remote": false,
+      "comp": "₹35-55L + 0.5-1.5%",
+      "tags": [
+        "Go",
+        "Postgres",
+        "Fintech",
+        "0→1"
+      ],
+      "desc": "Own the ledger and reconciliation system from day 1. You'll work directly with Priya and report to no one but the customer.",
+      "postedAt": "2d ago",
+      "applicants": 14,
+      "matchScore": 96,
+      "equity": "0.5-1.5%"
+    }
+  ],
+  [
+    "talent",
+    "j2",
+    {
+      "id": "j2",
+      "type": "internship",
+      "title": "ML Infra Intern (Summer)",
+      "company": "Atlas AI",
+      "posterId": "u3",
+      "logo": "🧠",
+      "location": "Bengaluru",
+      "remote": true,
+      "comp": "₹80k/mo",
+      "tags": [
+        "Python",
+        "PyTorch",
+        "Triton"
+      ],
+      "desc": "Help us build the inference layer for our open-weights LLM. PPO available.",
+      "postedAt": "5h ago",
+      "applicants": 47,
+      "matchScore": 88
+    }
+  ],
+  [
+    "talent",
+    "j3",
+    {
+      "id": "j3",
+      "type": "collab",
+      "title": "Looking for technical co-founder — Climate fintech",
+      "company": "Stealth",
+      "posterId": "u4",
+      "logo": "🌱",
+      "location": "Bengaluru",
+      "remote": false,
+      "comp": "Equity 30-45%",
+      "tags": [
+        "Climate",
+        "Fintech",
+        "Co-founder"
+      ],
+      "desc": "Designer-founder with 18mo of customer research looking for a hacker who's done it before. Coffee first.",
+      "postedAt": "1d ago",
+      "applicants": 8,
+      "matchScore": 91,
+      "equity": "30-45%"
+    }
+  ],
+  [
+    "talent",
+    "j4",
+    {
+      "id": "j4",
+      "type": "freelance",
+      "title": "Landing page redesign — 2 weeks",
+      "company": "Voltify",
+      "posterId": "u2",
+      "logo": "⚡",
+      "location": "Remote",
+      "remote": true,
+      "comp": "₹2.5L fixed",
+      "tags": [
+        "Webflow",
+        "Brand",
+        "Conversion"
+      ],
+      "desc": "We need a senior designer to refresh our marketing site before our Series A close.",
+      "postedAt": "3d ago",
+      "applicants": 22,
+      "matchScore": 72
+    }
+  ],
+  [
+    "talent",
+    "j5",
+    {
+      "id": "j5",
+      "type": "job",
+      "title": "Senior Product Designer",
+      "company": "Cred",
+      "posterId": "u5",
+      "logo": "💳",
+      "location": "Bengaluru",
+      "remote": false,
+      "comp": "₹45-70L",
+      "tags": [
+        "Fintech",
+        "Design Systems",
+        "Mobile"
+      ],
+      "desc": "Lead design for our wealth management vertical. 5+ years, fintech preferred.",
+      "postedAt": "1w ago",
+      "applicants": 124,
+      "matchScore": 80
+    }
+  ],
+  [
+    "talent",
+    "j6",
+    {
+      "id": "j6",
+      "type": "internship",
+      "title": "Growth Intern",
+      "company": "NexaPay",
+      "posterId": "u1",
+      "logo": "💸",
+      "location": "Bengaluru",
+      "remote": false,
+      "comp": "₹50k/mo",
+      "tags": [
+        "Growth",
+        "Content",
+        "SQL"
+      ],
+      "desc": "Run experiments end-to-end. Direct mentorship from the founder.",
+      "postedAt": "4d ago",
+      "applicants": 31,
+      "matchScore": 75
+    }
+  ],
+  [
+    "talent",
+    "j7",
+    {
+      "id": "j7",
+      "type": "collab",
+      "title": "OSS contributors wanted — EdgeQueue",
+      "company": "EdgeQueue",
+      "posterId": "u2",
+      "logo": "📬",
+      "location": "Remote",
+      "remote": true,
+      "comp": "Open Source",
+      "tags": [
+        "Rust",
+        "OSS",
+        "Distributed"
+      ],
+      "desc": "Help us hit 1.0. Good first issues labeled. Mentorship guaranteed.",
+      "postedAt": "6h ago",
+      "applicants": 19,
+      "matchScore": 84
+    }
+  ],
+  [
+    "talent",
+    "j8",
+    {
+      "id": "j8",
+      "type": "freelance",
+      "title": "Pitch deck design — Series A",
+      "company": "Stealth (Climate)",
+      "posterId": "u4",
+      "logo": "🌍",
+      "location": "Remote",
+      "remote": true,
+      "comp": "₹1.2L",
+      "tags": [
+        "Pitch Deck",
+        "Storytelling"
+      ],
+      "desc": "We have the story, need the polish. 12-slide deck, 2 rounds of revisions.",
+      "postedAt": "2d ago",
+      "applicants": 9,
+      "matchScore": 68
+    }
+  ],
+  [
+    "talent",
+    "j9",
+    {
+      "id": "j9",
+      "type": "job",
+      "title": "Founding iOS Engineer",
+      "company": "Loom Health",
+      "posterId": "u8",
+      "logo": "🩺",
+      "location": "Bengaluru",
+      "remote": false,
+      "comp": "₹40-60L + 0.8-2%",
+      "tags": [
+        "Swift",
+        "Healthtech",
+        "0→1"
+      ],
+      "desc": "Build the patient + clinician apps from scratch. Offline-first.",
+      "postedAt": "1d ago",
+      "applicants": 6,
+      "matchScore": 89,
+      "equity": "0.8-2%"
+    }
+  ],
+  [
+    "talent",
+    "j10",
+    {
+      "id": "j10",
+      "type": "job",
+      "title": "Senior ML Engineer (Indic LLMs)",
+      "company": "Sarvam AI",
+      "posterId": "u16",
+      "logo": "🪔",
+      "location": "Bengaluru",
+      "remote": false,
+      "comp": "₹50-90L",
+      "tags": [
+        "PyTorch",
+        "LLMs",
+        "CUDA"
+      ],
+      "desc": "Train and ship India's foundation models. Must have shipped a >1B param run.",
+      "postedAt": "3h ago",
+      "applicants": 28,
+      "matchScore": 92
+    }
+  ],
+  [
+    "talent",
+    "j11",
+    {
+      "id": "j11",
+      "type": "internship",
+      "title": "Design Intern",
+      "company": "Riff",
+      "posterId": "u15",
+      "logo": "🎵",
+      "location": "Bengaluru",
+      "remote": false,
+      "comp": "₹40k/mo",
+      "tags": [
+        "Figma",
+        "Consumer",
+        "Mobile"
+      ],
+      "desc": "Help us craft the artist onboarding flow. PPO available.",
+      "postedAt": "12h ago",
+      "applicants": 18,
+      "matchScore": 86
+    }
+  ],
+  [
+    "talent",
+    "j12",
+    {
+      "id": "j12",
+      "type": "collab",
+      "title": "Looking for ML co-founder — Healthtech",
+      "company": "Stealth",
+      "posterId": "u8",
+      "logo": "🧬",
+      "location": "Bengaluru",
+      "remote": false,
+      "comp": "Equity 25-40%",
+      "tags": [
+        "ML",
+        "Healthtech",
+        "Co-founder"
+      ],
+      "desc": "Founder with 2 design partners + 14mo runway. Need a hands-on ML lead.",
+      "postedAt": "5d ago",
+      "applicants": 4,
+      "matchScore": 90,
+      "equity": "25-40%"
+    }
+  ],
+  [
+    "talent",
+    "j13",
+    {
+      "id": "j13",
+      "type": "freelance",
+      "title": "Backend audit — fintech ledger",
+      "company": "NexaPay",
+      "posterId": "u1",
+      "logo": "💸",
+      "location": "Remote",
+      "remote": true,
+      "comp": "₹3.5L",
+      "tags": [
+        "Postgres",
+        "Audit",
+        "Security"
+      ],
+      "desc": "2-week deep dive on our ledger + reconciliation. Senior only.",
+      "postedAt": "2d ago",
+      "applicants": 5,
+      "matchScore": 78
+    }
+  ],
+  [
+    "talent",
+    "j14",
+    {
+      "id": "j14",
+      "type": "job",
+      "title": "Growth Lead",
+      "company": "Riff",
+      "posterId": "u15",
+      "logo": "🎵",
+      "location": "Bengaluru",
+      "remote": false,
+      "comp": "₹35-55L",
+      "tags": [
+        "Growth",
+        "Consumer",
+        "Lifecycle"
+      ],
+      "desc": "Own North-Star, paid + organic. Music industry love is a plus.",
+      "postedAt": "4d ago",
+      "applicants": 41,
+      "matchScore": 76
+    }
+  ],
+  [
+    "talent",
+    "j15",
+    {
+      "id": "j15",
+      "type": "internship",
+      "title": "Product Research Intern",
+      "company": "Loom Health",
+      "posterId": "u8",
+      "logo": "🩺",
+      "location": "Bengaluru",
+      "remote": false,
+      "comp": "₹35k/mo",
+      "tags": [
+        "Research",
+        "Healthtech",
+        "Discovery"
+      ],
+      "desc": "Field research at clinics across Karnataka. Travel covered.",
+      "postedAt": "1d ago",
+      "applicants": 14,
+      "matchScore": 82
+    }
+  ],
+  [
+    "forum_channels",
+    "c1",
+    {
+      "id": "c1",
+      "name": "general",
+      "emoji": "💬",
+      "members": 8420,
+      "unread": 3
+    }
+  ],
+  [
+    "forum_channels",
+    "c2",
+    {
+      "id": "c2",
+      "name": "fundraising",
+      "emoji": "💰",
+      "members": 2140
+    }
+  ],
+  [
+    "forum_channels",
+    "c3",
+    {
+      "id": "c3",
+      "name": "engineering",
+      "emoji": "⚙️",
+      "members": 4280,
+      "unread": 12
+    }
+  ],
+  [
+    "forum_channels",
+    "c4",
+    {
+      "id": "c4",
+      "name": "design",
+      "emoji": "🎨",
+      "members": 1820
+    }
+  ],
+  [
+    "forum_channels",
+    "c5",
+    {
+      "id": "c5",
+      "name": "growth",
+      "emoji": "📈",
+      "members": 3120
+    }
+  ],
+  [
+    "forum_channels",
+    "c6",
+    {
+      "id": "c6",
+      "name": "ai-ml",
+      "emoji": "🧠",
+      "members": 5680,
+      "unread": 1
+    }
+  ],
+  [
+    "forum_channels",
+    "c7",
+    {
+      "id": "c7",
+      "name": "intros",
+      "emoji": "👋",
+      "members": 8420
+    }
+  ],
+  [
+    "forum_channels",
+    "c8",
+    {
+      "id": "c8",
+      "name": "jobs",
+      "emoji": "💼",
+      "members": 6240
+    }
+  ],
+  [
+    "forum_channels",
+    "c9",
+    {
+      "id": "c9",
+      "name": "vc-circle",
+      "emoji": "🔒",
+      "members": 84,
+      "restrictTo": [
+        "investor",
+        "admin"
+      ]
+    }
+  ],
+  [
+    "forum_threads",
+    "t1",
+    {
+      "id": "t1",
+      "channelId": "c2",
+      "authorId": "u1",
+      "title": "We just closed our seed round — AMA on what worked",
+      "body": "Closed ₹18Cr from Blume + Stellaris in 6 weeks. Happy to break down deck, list, intros, term sheet, anything. AMA below.",
+      "upvotes": 342,
+      "downvotes": 4,
+      "replies": 87,
+      "postedAt": "4h",
+      "tags": [
+        "fundraising",
+        "seed",
+        "AMA"
+      ],
+      "pinned": true,
+      "trending": true
+    }
+  ],
+  [
+    "forum_threads",
+    "t2",
+    {
+      "id": "t2",
+      "channelId": "c3",
+      "authorId": "u2",
+      "title": "Postgres or DynamoDB for a multi-tenant ledger?",
+      "body": "Strong opinions wanted. We have ~50k tenants, write-heavy, strict consistency. Going with PG + Citus right now but second-guessing.",
+      "upvotes": 128,
+      "downvotes": 8,
+      "replies": 42,
+      "postedAt": "1d",
+      "tags": [
+        "postgres",
+        "scaling",
+        "fintech"
+      ],
+      "trending": true
+    }
+  ],
+  [
+    "forum_threads",
+    "t3",
+    {
+      "id": "t3",
+      "channelId": "c6",
+      "authorId": "u6",
+      "title": "Open-sourced my college project: tiny LLM router",
+      "body": "100 LOC. Picks the cheapest model that meets latency SLO. Would love feedback before I post on HN.",
+      "upvotes": 96,
+      "downvotes": 2,
+      "replies": 18,
+      "postedAt": "6h",
+      "tags": [
+        "llm",
+        "oss",
+        "projects"
+      ]
+    }
+  ],
+  [
+    "forum_threads",
+    "t4",
+    {
+      "id": "t4",
+      "channelId": "c4",
+      "authorId": "u4",
+      "title": "Stop using Inter for fintech. Here's why.",
+      "body": "Hot take incoming. Inter is great for SaaS but tabular numbers in Inter look like ass. Switch to JetBrains Mono or pay for Söhne Mono.",
+      "upvotes": 64,
+      "downvotes": 28,
+      "replies": 56,
+      "postedAt": "2h",
+      "tags": [
+        "typography",
+        "design"
+      ]
+    }
+  ],
+  [
+    "forum_threads",
+    "t5",
+    {
+      "id": "t5",
+      "channelId": "c5",
+      "authorId": "u3",
+      "title": "Cold outbound is back. Here's the playbook.",
+      "body": "Saw 8% reply rate this quarter on 1200 sends. Sharing the template + tooling. Personalization is the entire game.",
+      "upvotes": 218,
+      "downvotes": 12,
+      "replies": 64,
+      "postedAt": "8h",
+      "tags": [
+        "growth",
+        "outbound",
+        "sales"
+      ],
+      "trending": true
+    }
+  ],
+  [
+    "forum_threads",
+    "t6",
+    {
+      "id": "t6",
+      "channelId": "c9",
+      "authorId": "u3",
+      "title": "[VC-only] Q2 deal flow benchmarks across Bengaluru seed",
+      "body": "Sharing aggregated data from 14 funds: median round size, valuation, time-to-close, and cheque distribution. Full deck inside (NDA-equivalent: don't redistribute).",
+      "upvotes": 47,
+      "downvotes": 0,
+      "replies": 22,
+      "postedAt": "3h",
+      "tags": [
+        "benchmarks",
+        "seed",
+        "private"
+      ],
+      "pinned": true
+    }
+  ],
+  [
+    "forum_threads",
+    "t7",
+    {
+      "id": "t7",
+      "channelId": "c1",
+      "authorId": "u15",
+      "title": "Bootstrapped → ₹2.4Cr ARR in 11 months. AMA.",
+      "body": "We hit profitability before raising. Happy to share the playbook on community-led growth and the moment we decided to take VC money.",
+      "upvotes": 284,
+      "downvotes": 6,
+      "replies": 92,
+      "postedAt": "5h",
+      "tags": [
+        "bootstrapping",
+        "consumer",
+        "AMA"
+      ],
+      "trending": true
+    }
+  ],
+  [
+    "forum_threads",
+    "t8",
+    {
+      "id": "t8",
+      "channelId": "c6",
+      "authorId": "u16",
+      "title": "Open-sourced our Indic tokenizer",
+      "body": "11 Indian languages, 4x faster than SentencePiece on Devanagari. MIT-licensed. Looking for contributors.",
+      "upvotes": 412,
+      "downvotes": 3,
+      "replies": 38,
+      "postedAt": "9h",
+      "tags": [
+        "llm",
+        "oss",
+        "indic"
+      ],
+      "trending": true
+    }
+  ],
+  [
+    "forum_threads",
+    "t9",
+    {
+      "id": "t9",
+      "channelId": "c8",
+      "authorId": "u8",
+      "title": "Hiring founding iOS for Loom Health",
+      "body": "Healthtech, ₹40-60L + meaningful equity, Bengaluru. Looking for someone who's shipped offline-first apps. DM me.",
+      "upvotes": 38,
+      "downvotes": 1,
+      "replies": 12,
+      "postedAt": "1d",
+      "tags": [
+        "hiring",
+        "ios",
+        "healthtech"
+      ]
+    }
+  ],
+  [
+    "forum_threads",
+    "t10",
+    {
+      "id": "t10",
+      "channelId": "c4",
+      "authorId": "u11",
+      "title": "How we ship a design review in 24 hours at Zerodha",
+      "body": "We replaced our weekly design review with an async written-doc culture. Velocity 3x'd. Sharing the template.",
+      "upvotes": 156,
+      "downvotes": 4,
+      "replies": 31,
+      "postedAt": "2d",
+      "tags": [
+        "design",
+        "process",
+        "async"
+      ]
+    }
+  ],
+  [
+    "forum_threads",
+    "t11",
+    {
+      "id": "t11",
+      "channelId": "c9",
+      "authorId": "u10",
+      "title": "[VC-only] Anyone seeing reasonable seed valuations in vertical SaaS?",
+      "body": "Seeing ₹40-60Cr post on revenue-less seeds again. Curious what others are signing. Share data, not opinions.",
+      "upvotes": 22,
+      "downvotes": 0,
+      "replies": 18,
+      "postedAt": "6h",
+      "tags": [
+        "valuations",
+        "seed",
+        "private"
+      ]
+    }
+  ],
+  [
+    "mentors",
+    "m-u5",
+    {
+      "id": "m-u5",
+      "userId": "u5",
+      "expertise": [
+        "Eng Leadership",
+        "Org Design",
+        "Scaling 10→500"
+      ],
+      "pricePerHour": 15000,
+      "rating": 4.9,
+      "sessions": 184,
+      "bio": "Ex-VP Eng at Flipkart. Will tell you the truth about your org chart.",
+      "availability": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "responseTime": "< 4 hours"
+    }
+  ],
+  [
+    "mentors",
+    "m-u3",
+    {
+      "id": "m-u3",
+      "userId": "u3",
+      "expertise": [
+        "Fundraising",
+        "Pitch Strategy",
+        "Term Sheets"
+      ],
+      "pricePerHour": 12000,
+      "rating": 4.8,
+      "sessions": 92,
+      "bio": "Partner at Blume. 50+ checks deployed. Free for pre-seed.",
+      "availability": [
+        "Tue",
+        "Thu"
+      ],
+      "responseTime": "< 24 hours"
+    }
+  ],
+  [
+    "mentors",
+    "m-u1",
+    {
+      "id": "m-u1",
+      "userId": "u1",
+      "expertise": [
+        "Fintech 0→1",
+        "Product-Market Fit",
+        "Hiring"
+      ],
+      "pricePerHour": 8000,
+      "rating": 4.95,
+      "sessions": 41,
+      "bio": "Building NexaPay. Will share every mistake I've made.",
+      "availability": [
+        "Sat"
+      ],
+      "responseTime": "< 12 hours"
+    }
+  ],
+  [
+    "mentors",
+    "m-u12",
+    {
+      "id": "m-u12",
+      "userId": "u12",
+      "expertise": [
+        "Product Discovery",
+        "MVP in 90 days",
+        "Hiring PMs"
+      ],
+      "pricePerHour": 14000,
+      "rating": 4.95,
+      "sessions": 142,
+      "bio": "Ex-Director Product at Swiggy. 80+ founders shipped under my watch.",
+      "availability": [
+        "Mon",
+        "Tue",
+        "Fri"
+      ],
+      "responseTime": "< 6 hours"
+    }
+  ],
+  [
+    "mentors",
+    "m-u13",
+    {
+      "id": "m-u13",
+      "userId": "u13",
+      "expertise": [
+        "Growth Loops",
+        "Paid Acquisition",
+        "Lifecycle"
+      ],
+      "pricePerHour": 11000,
+      "rating": 4.85,
+      "sessions": 98,
+      "bio": "Ran growth at Dunzo + Cred. Pragmatic, no fluff, actual benchmarks.",
+      "availability": [
+        "Wed",
+        "Thu",
+        "Sat"
+      ],
+      "responseTime": "< 8 hours"
+    }
+  ],
+  [
+    "mentors",
+    "m-u16",
+    {
+      "id": "m-u16",
+      "userId": "u16",
+      "expertise": [
+        "LLM Engineering",
+        "Distributed Training",
+        "Indic NLP"
+      ],
+      "pricePerHour": 18000,
+      "rating": 4.9,
+      "sessions": 24,
+      "bio": "Principal ML at Sarvam. Will tell you which moats are fake.",
+      "availability": [
+        "Sun"
+      ],
+      "responseTime": "< 24 hours"
+    }
+  ],
+  [
+    "mentors",
+    "m-u9",
+    {
+      "id": "m-u9",
+      "userId": "u9",
+      "expertise": [
+        "iOS Architecture",
+        "Mobile 0→1",
+        "App Store ASO"
+      ],
+      "pricePerHour": 9000,
+      "rating": 4.8,
+      "sessions": 36,
+      "bio": "10y Swift. PhonePe scale. Reviews your codebase, not your pitch.",
+      "availability": [
+        "Tue",
+        "Thu"
+      ],
+      "responseTime": "< 12 hours"
+    }
+  ],
+  [
+    "fund_panels",
+    "s1",
+    {
+      "id": "s1",
+      "name": "NexaPay",
+      "slug": "nexapay",
+      "emoji": "💸",
+      "tagline": "UPI infrastructure for SMBs across Bharat",
+      "sector": "Fintech",
+      "stage": "Seed",
+      "ask": "₹8 Cr",
+      "valuation": "₹40 Cr post",
+      "traction": {
+        "mrr": "₹18L",
+        "growth": "+38% MoM",
+        "customers": 1240
+      },
+      "founderId": "u1",
+      "highlights": [
+        "3 founding engineers from Razorpay",
+        "RBI sandbox approved",
+        "Pilot with HDFC SmartBiz"
+      ],
+      "deckSlides": [
+        {
+          "title": "Problem",
+          "body": "12M Indian SMBs lose 4-8% revenue to payment friction. Existing UPI tooling is built for D2C, not B2B invoicing flows."
+        },
+        {
+          "title": "Solution",
+          "body": "Programmable UPI rails with auto-reconciliation, smart collections, and embedded credit — built API-first for accounting platforms."
+        },
+        {
+          "title": "Traction",
+          "body": "₹18L MRR, growing 38% MoM. 1,240 paying SMBs. NRR 124%.",
+          "chart": [
+            4,
+            6,
+            9,
+            12,
+            15,
+            18
+          ]
+        },
+        {
+          "title": "Market",
+          "body": "₹2.4T TAM in SMB payments. Adjacent ₹800B in working-capital credit unlocked by transaction data."
+        },
+        {
+          "title": "Team",
+          "body": "Priya (CEO, ex-Razorpay PM), Rahul (CTO, ex-Stripe), 8 engineers."
+        },
+        {
+          "title": "Ask",
+          "body": "₹8 Cr seed at ₹40 Cr post. 18 months runway to Series A metrics: ₹1.2 Cr MRR, 5,000 customers."
+        }
+      ]
+    }
+  ],
+  [
+    "fund_panels",
+    "s2",
+    {
+      "id": "s2",
+      "name": "Verdant",
+      "slug": "verdant",
+      "emoji": "🌿",
+      "tagline": "Carbon accounting for Indian manufacturers",
+      "sector": "ClimateTech",
+      "stage": "Pre-seed",
+      "ask": "₹3 Cr",
+      "valuation": "₹15 Cr post",
+      "traction": {
+        "mrr": "₹4L",
+        "growth": "+62% MoM",
+        "customers": 28
+      },
+      "founderId": "u4",
+      "highlights": [
+        "BEE empanelled",
+        "12-week deployments",
+        "ISO 14064 certified outputs"
+      ],
+      "deckSlides": [
+        {
+          "title": "Problem",
+          "body": "EU CBAM forces Indian exporters to report Scope 1-3 emissions or lose market access. Manual audits cost ₹40L+."
+        },
+        {
+          "title": "Solution",
+          "body": "Sensor + invoice + ERP integration auto-generates audit-ready emissions ledger in 6 weeks."
+        },
+        {
+          "title": "Traction",
+          "body": "28 customers, ₹4L MRR. 3 enterprise pilots (Tata, Mahindra, Welspun).",
+          "chart": [
+            0.5,
+            1,
+            1.8,
+            2.4,
+            3.2,
+            4
+          ]
+        },
+        {
+          "title": "Market",
+          "body": "62,000 Indian exporters need CBAM compliance by 2026. ₹1,800 Cr TAM."
+        },
+        {
+          "title": "Team",
+          "body": "Anita (CEO, ex-Schneider), Karthik (CTO, IIT-M energy systems)."
+        },
+        {
+          "title": "Ask",
+          "body": "₹3 Cr pre-seed at ₹15 Cr post. 14 months runway to ₹50L MRR."
+        }
+      ]
+    }
+  ],
+  [
+    "fund_panels",
+    "s3",
+    {
+      "id": "s3",
+      "name": "Synapse",
+      "slug": "synapse",
+      "emoji": "🧠",
+      "tagline": "AI agents for clinical documentation",
+      "sector": "HealthTech",
+      "stage": "Seed",
+      "ask": "₹12 Cr",
+      "valuation": "₹65 Cr post",
+      "traction": {
+        "mrr": "₹26L",
+        "growth": "+24% MoM",
+        "customers": 312
+      },
+      "founderId": "u5",
+      "highlights": [
+        "FDA 510(k) cleared partner",
+        "Apollo + Manipal contracts",
+        "98.4% transcription accuracy"
+      ],
+      "deckSlides": [
+        {
+          "title": "Problem",
+          "body": "Indian doctors spend 38% of consultation time on EMR data entry. Burnout is rising; care quality drops."
+        },
+        {
+          "title": "Solution",
+          "body": "Ambient listening AI generates SOAP notes, prescriptions, and ICD-10 codes during the visit."
+        },
+        {
+          "title": "Traction",
+          "body": "₹26L MRR. 312 doctors across 14 hospitals. 98.4% accuracy.",
+          "chart": [
+            8,
+            12,
+            16,
+            20,
+            23,
+            26
+          ]
+        },
+        {
+          "title": "Market",
+          "body": "1.4M doctors in India. ₹4,200 Cr TAM at ₹3K/doc/month."
+        },
+        {
+          "title": "Team",
+          "body": "Meera (CEO, ex-Practo), 2 ex-Google AI researchers, 14 engineers."
+        },
+        {
+          "title": "Ask",
+          "body": "₹12 Cr Series A bridge at ₹65 Cr post. 18 months to ₹1.5 Cr MRR."
+        }
+      ]
+    }
+  ],
+  [
+    "marketplace_products",
+    "m1",
+    {
+      "id": "m1",
+      "title": "Investor outreach CRM (Notion template)",
+      "category": "Templates",
+      "sellerId": "u1",
+      "price": "₹999",
+      "emoji": "📊",
+      "desc": "The exact CRM Priya used to close NexaPay's seed in 6 weeks. 240+ pre-seeded investor profiles.",
+      "rating": 4.9,
+      "reviews": 84,
+      "featured": true,
+      "listingType": "template",
+      "tagline": "Close your seed round faster",
+      "techStack": [
+        "Notion",
+        "CRM"
+      ],
+      "installs": 240
+    }
+  ],
+  [
+    "marketplace_products",
+    "m2",
+    {
+      "id": "m2",
+      "title": "Co-working desk — Indiranagar (1 month)",
+      "category": "Office Space",
+      "sellerId": "u4",
+      "price": "₹8,500/mo",
+      "emoji": "🏢",
+      "desc": "Quiet 4-person studio. Fiber, espresso, 24/7. We're rarely there.",
+      "rating": 4.7,
+      "reviews": 12,
+      "listingType": "service",
+      "tagline": "Desk in Indiranagar",
+      "techStack": [],
+      "installs": 4
+    }
+  ],
+  [
+    "marketplace_products",
+    "m3",
+    {
+      "id": "m3",
+      "title": "MacBook Pro M2 (almost new)",
+      "category": "Equipment",
+      "sellerId": "u2",
+      "price": "₹1.4L",
+      "emoji": "💻",
+      "desc": "16GB / 512GB. 6 months old. AppleCare+ till 2027. Reason: switched to MBA.",
+      "rating": 5,
+      "reviews": 3
+    }
+  ],
+  [
+    "marketplace_products",
+    "m4",
+    {
+      "id": "m4",
+      "title": "Pitch deck review — 48hr turnaround",
+      "category": "Services",
+      "sellerId": "u3",
+      "price": "₹15,000",
+      "emoji": "📑",
+      "desc": "I've reviewed 800+ decks as an investor. Detailed Loom + slide-by-slide notes.",
+      "rating": 4.95,
+      "reviews": 142,
+      "featured": true,
+      "listingType": "service",
+      "tagline": "Investor-grade deck feedback",
+      "techStack": [
+        "Pitch",
+        "Fundraising"
+      ],
+      "installs": 142
+    }
+  ],
+  [
+    "marketplace_products",
+    "m5",
+    {
+      "id": "m5",
+      "title": "EdgeQueue Pro license (lifetime)",
+      "category": "Tools",
+      "sellerId": "u2",
+      "price": "₹4,999",
+      "emoji": "📬",
+      "desc": "Distributed job queue for edge runtimes. Pro adds web UI + alerting.",
+      "rating": 4.8,
+      "reviews": 56,
+      "listingType": "saas",
+      "tagline": "Edge job queue for builders",
+      "techStack": [
+        "Rust",
+        "TypeScript"
+      ],
+      "installs": 890
+    }
+  ],
+  [
+    "marketplace_products",
+    "m6",
+    {
+      "id": "m6",
+      "title": "Brand identity sprint (1 week)",
+      "category": "Services",
+      "sellerId": "u4",
+      "price": "₹85,000",
+      "emoji": "🎨",
+      "desc": "Logo, palette, typography, 3 mocks. For pre-launch startups only.",
+      "rating": 4.85,
+      "reviews": 28
+    }
+  ],
+  [
+    "marketplace_products",
+    "m7",
+    {
+      "id": "m7",
+      "title": "iOS architecture review",
+      "category": "Services",
+      "sellerId": "u9",
+      "price": "₹25,000",
+      "emoji": "📱",
+      "desc": "1-week deep dive on your codebase. Written report + 2-hr walkthrough.",
+      "rating": 4.9,
+      "reviews": 18
+    }
+  ],
+  [
+    "marketplace_products",
+    "m8",
+    {
+      "id": "m8",
+      "title": "Indic LLM eval suite",
+      "category": "Tools",
+      "sellerId": "u16",
+      "price": "₹14,999",
+      "emoji": "🪔",
+      "desc": "200+ prompts across 11 Indic languages. CSV + Python harness.",
+      "rating": 4.95,
+      "reviews": 42,
+      "featured": true,
+      "listingType": "api",
+      "tagline": "Eval Indic LLMs at scale",
+      "techStack": [
+        "Python",
+        "LLM"
+      ],
+      "installs": 420
+    }
+  ],
+  [
+    "marketplace_products",
+    "m9",
+    {
+      "id": "m9",
+      "title": "Growth audit (2 weeks)",
+      "category": "Services",
+      "sellerId": "u13",
+      "price": "₹65,000",
+      "emoji": "📈",
+      "desc": "Full funnel + lifecycle audit. Includes 3 experiments to run next quarter.",
+      "rating": 4.85,
+      "reviews": 21
+    }
+  ],
+  [
+    "marketplace_products",
+    "m10",
+    {
+      "id": "m10",
+      "title": "Designer-tested Figma starter kit",
+      "category": "Templates",
+      "sellerId": "u11",
+      "price": "₹2,499",
+      "emoji": "🧩",
+      "desc": "120 components, dark + light, Auto Layout + variables. Used by Zerodha team.",
+      "rating": 4.8,
+      "reviews": 64
+    }
+  ],
+  [
+    "marketplace_products",
+    "m11",
+    {
+      "id": "m11",
+      "title": "Product discovery workshop kit",
+      "category": "Templates",
+      "sellerId": "u12",
+      "price": "₹4,999",
+      "emoji": "🔍",
+      "desc": "Miro board + 14-page facilitator guide. Run a 2-day discovery sprint.",
+      "rating": 4.9,
+      "reviews": 36
+    }
+  ],
+  [
+    "cofounder_matches",
+    "cm-u2",
+    {
+      "userId": "u2",
+      "score": 94,
+      "youBring": [
+        "Product strategy",
+        "Fintech network",
+        "Fundraising"
+      ],
+      "theyBring": [
+        "Backend systems",
+        "OSS credibility",
+        "Speed of execution"
+      ],
+      "sharedInterests": [
+        "Fintech",
+        "Developer tools",
+        "Bengaluru"
+      ],
+      "status": "new",
+      "id": "cm-u2"
+    }
+  ],
+  [
+    "cofounder_matches",
+    "cm-u4",
+    {
+      "userId": "u4",
+      "score": 86,
+      "youBring": [
+        "Product vision",
+        "Investor access"
+      ],
+      "theyBring": [
+        "Brand & design",
+        "Customer empathy",
+        "Storytelling"
+      ],
+      "sharedInterests": [
+        "Fintech",
+        "Climate",
+        "Design-led"
+      ],
+      "status": "viewed",
+      "id": "cm-u4"
+    }
+  ],
+  [
+    "cofounder_matches",
+    "cm-u6",
+    {
+      "userId": "u6",
+      "score": 71,
+      "youBring": [
+        "Mentorship",
+        "Distribution"
+      ],
+      "theyBring": [
+        "Energy",
+        "ML/AI chops",
+        "Hackathon wins"
+      ],
+      "sharedInterests": [
+        "AI",
+        "Indian tech"
+      ],
+      "status": "new",
+      "id": "cm-u6"
+    }
+  ],
+  [
+    "conversations",
+    "conv1",
+    {
+      "id": "conv1",
+      "withId": "u2",
+      "lastTime": "12m",
+      "unread": 2,
+      "preview": "Sounds good — sharing the take-home now.",
+      "context": "Founding Backend Engineer · NexaPay",
+      "messages": [
+        {
+          "id": "m1",
+          "fromId": "u1",
+          "text": "Hey Rahul — thanks for applying. Loved your EdgeQueue work.",
+          "time": "Yesterday 3:14 PM",
+          "mine": true
+        },
+        {
+          "id": "m2",
+          "fromId": "u2",
+          "text": "Appreciate it! Happy to walk through architecture decisions.",
+          "time": "Yesterday 3:22 PM"
+        },
+        {
+          "id": "m3",
+          "fromId": "u1",
+          "text": "Want to do a paid take-home this week? 8 hrs, ₹15k.",
+          "time": "Yesterday 4:01 PM",
+          "mine": true
+        },
+        {
+          "id": "m4",
+          "fromId": "u2",
+          "text": "Sounds good — sharing the take-home now.",
+          "time": "12m ago"
+        }
+      ]
+    }
+  ],
+  [
+    "conversations",
+    "conv2",
+    {
+      "id": "conv2",
+      "withId": "u5",
+      "lastTime": "1h",
+      "unread": 0,
+      "preview": "Send me your org chart by Friday.",
+      "context": "Mentorship · Office Hours",
+      "messages": [
+        {
+          "id": "m1",
+          "fromId": "u5",
+          "text": "Glad we connected at office hours yesterday.",
+          "time": "1h ago"
+        },
+        {
+          "id": "m2",
+          "fromId": "u5",
+          "text": "Send me your org chart by Friday.",
+          "time": "1h ago"
+        }
+      ]
+    }
+  ],
+  [
+    "conversations",
+    "conv3",
+    {
+      "id": "conv3",
+      "withId": "u3",
+      "lastTime": "3h",
+      "unread": 1,
+      "preview": "Loved the deck. Let's set up a 30-min next week.",
+      "context": "Fund · NexaPay pitch",
+      "messages": [
+        {
+          "id": "m1",
+          "fromId": "u1",
+          "text": "Hi Anita — sharing our updated deck for review.",
+          "time": "Yesterday",
+          "mine": true
+        },
+        {
+          "id": "m2",
+          "fromId": "u3",
+          "text": "Loved the deck. Let's set up a 30-min next week.",
+          "time": "3h ago"
+        }
+      ]
+    }
+  ],
+  [
+    "conversations",
+    "conv4",
+    {
+      "id": "conv4",
+      "withId": "u4",
+      "lastTime": "2d",
+      "unread": 0,
+      "preview": "Reposting the brand brief — small tweaks.",
+      "context": "Co-founder match · 88%",
+      "messages": [
+        {
+          "id": "m1",
+          "fromId": "u4",
+          "text": "Coffee Saturday? Cubbon Park area works for me.",
+          "time": "3d ago"
+        },
+        {
+          "id": "m2",
+          "fromId": "u1",
+          "text": "Done — see you 10am at Third Wave.",
+          "time": "3d ago",
+          "mine": true
+        },
+        {
+          "id": "m3",
+          "fromId": "u4",
+          "text": "Reposting the brand brief — small tweaks.",
+          "time": "2d ago"
+        }
+      ]
+    }
+  ],
+  [
+    "notifications",
+    "n1",
+    {
+      "id": "n1",
+      "type": "match",
+      "title": "New 94% co-founder match",
+      "body": "Rahul Verma matches what you're looking for.",
+      "time": "12m",
+      "unread": true,
+      "actorId": "u2"
+    }
+  ],
+  [
+    "notifications",
+    "n2",
+    {
+      "id": "n2",
+      "type": "application",
+      "title": "New applicant for Founding Backend Engineer",
+      "body": "Rahul Verma applied — strong OSS portfolio.",
+      "time": "1h",
+      "unread": true,
+      "actorId": "u2"
+    }
+  ],
+  [
+    "notifications",
+    "n3",
+    {
+      "id": "n3",
+      "type": "endorsement",
+      "title": "Anita Rao endorsed your fundraising skills",
+      "body": "\"Priya is exceptionally coachable...\"",
+      "time": "3h",
+      "unread": true,
+      "actorId": "u3"
+    }
+  ],
+  [
+    "notifications",
+    "n4",
+    {
+      "id": "n4",
+      "type": "event",
+      "title": "Demo Day #7 is in 14 days",
+      "body": "284 of 350 spots filled.",
+      "time": "5h",
+      "unread": false
+    }
+  ],
+  [
+    "notifications",
+    "n5",
+    {
+      "id": "n5",
+      "type": "message",
+      "title": "Meera Iyer replied in office-hours",
+      "body": "\"Send me your org chart by Friday.\"",
+      "time": "1d",
+      "unread": false,
+      "actorId": "u5"
+    }
+  ],
+  [
+    "notifications",
+    "n6",
+    {
+      "id": "n6",
+      "type": "system",
+      "title": "Your verification was approved ✓",
+      "body": "You now have a verified badge.",
+      "time": "2d",
+      "unread": false
+    }
+  ],
+  [
+    "notifications",
+    "n7",
+    {
+      "id": "n7",
+      "type": "match",
+      "title": "New 88% co-founder match",
+      "body": "Kabir Mehta (Designer) matches your hiring intent.",
+      "time": "20m",
+      "unread": true,
+      "actorId": "u4"
+    }
+  ],
+  [
+    "notifications",
+    "n8",
+    {
+      "id": "n8",
+      "type": "event",
+      "title": "Founder Fireside: Neha Reddy",
+      "body": "RSVP open — 96 of 140 spots filled.",
+      "time": "2h",
+      "unread": true,
+      "actorId": "u15"
+    }
+  ],
+  [
+    "notifications",
+    "n9",
+    {
+      "id": "n9",
+      "type": "message",
+      "title": "Anita Rao replied to your pitch",
+      "body": "\"Loved the deck. Let's set up a 30-min next week.\"",
+      "time": "3h",
+      "unread": true,
+      "actorId": "u3"
+    }
+  ],
+  [
+    "notifications",
+    "n10",
+    {
+      "id": "n10",
+      "type": "application",
+      "title": "New applicant for Growth Intern",
+      "body": "Tara Pillai applied — strong UX research portfolio.",
+      "time": "4h",
+      "unread": false,
+      "actorId": "u14"
+    }
+  ],
+  [
+    "notifications",
+    "n11",
+    {
+      "id": "n11",
+      "type": "endorsement",
+      "title": "Meera Iyer endorsed your eng-leadership skills",
+      "body": "\"Priya's eng hires are top-decile.\"",
+      "time": "8h",
+      "unread": false,
+      "actorId": "u5"
+    }
+  ],
+  [
+    "notifications",
+    "n12",
+    {
+      "id": "n12",
+      "type": "event",
+      "title": "Climate Hack Bengaluru in 21 days",
+      "body": "312 of 400 registered. Mentors confirmed.",
+      "time": "10h",
+      "unread": false,
+      "actorId": "u4"
+    }
+  ],
+  [
+    "notifications",
+    "n13",
+    {
+      "id": "n13",
+      "type": "system",
+      "title": "Weekly digest is ready",
+      "body": "12 new threads, 4 events, 8 jobs matched to you.",
+      "time": "12h",
+      "unread": false
+    }
+  ],
+  [
+    "notifications",
+    "n14",
+    {
+      "id": "n14",
+      "type": "match",
+      "title": "Mentor match: Aisha Khan",
+      "body": "92% — Product Discovery + 0→1.",
+      "time": "1d",
+      "unread": false,
+      "actorId": "u12"
+    }
+  ],
+  [
+    "notifications",
+    "n15",
+    {
+      "id": "n15",
+      "type": "application",
+      "title": "Status update: Senior Product Designer at Cred",
+      "body": "Moved to Interview round.",
+      "time": "1d",
+      "unread": false
+    }
+  ],
+  [
+    "notifications",
+    "n16",
+    {
+      "id": "n16",
+      "type": "message",
+      "title": "Kabir Mehta sent you a brief",
+      "body": "\"Reposting the brand brief — small tweaks.\"",
+      "time": "2d",
+      "unread": false,
+      "actorId": "u4"
+    }
+  ]
+]

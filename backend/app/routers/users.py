@@ -8,7 +8,7 @@ from app.config import settings
 from app.database import get_db
 from app.deps import get_current_user
 from app.models import User
-from app.profile_service import apply_profile_update, sync_user_profile_row
+from app.profile_service import apply_profile_update, sync_user_profile_row, sync_user_related_tables
 from app.storage import s3_enabled, upload_bytes
 from app.schemas import AvatarUploadResponse, ProfileUpdateRequest
 
@@ -109,6 +109,7 @@ async def patch_me(
 ) -> dict:
     payload = apply_profile_update(me, body)
     await sync_user_profile_row(db, me, payload)
+    await sync_user_related_tables(db, me.id, payload)
     await db.commit()
     await db.refresh(me)
     return me.payload

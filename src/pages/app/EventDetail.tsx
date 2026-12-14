@@ -3,7 +3,8 @@ import { useEvent } from "@/hooks/domainQueries";
 import { eventsApi } from "@/api/domains";
 import { hasAuthToken, isDemoMode } from "@/lib/demoMode";
 import { featureFlags } from "@/api/client";
-import { getUser, users } from "@/mocks/users";
+import { getUserSafe, profilePath, userInitial } from "@/lib/userUtils";
+import { users } from "@/mocks/users";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,7 +27,7 @@ export default function EventDetail() {
 
   if (!event) return <div className="container-wide py-12">Event not found.</div>;
 
-  const host = getUser(event.hostId);
+  const host = getUserSafe(event.hostId);
   const total = event.rsvpCount + extra;
   const isFull = total >= event.capacity;
 
@@ -43,6 +44,7 @@ export default function EventDetail() {
       if (useApiRsvp) await eventsApi.rsvp(event.id);
       setRsvped(true);
       setExtra(1);
+      localStorage.setItem("btc-rsvp-event", "1");
       confetti({ particleCount: 80, spread: 70, origin: { y: 0.3 }, colors: ["#a855f7", "#c084fc", "#f0abfc"] });
       notify(push, {
         type: "event_rsvp",
@@ -80,7 +82,7 @@ export default function EventDetail() {
       `DTEND:${fmt(end)}`,
       `SUMMARY:${event.title}`,
       `LOCATION:${event.location}`,
-      `DESCRIPTION:${event.desc.replace(/\n/g, " ")}`,
+      `DESCRIPTION:${(event.desc ?? "").replace(/\n/g, " ")}`,
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n");
@@ -167,10 +169,10 @@ export default function EventDetail() {
               <h2 className="font-semibold text-lg">Speakers</h2>
               <div className="mt-4 grid sm:grid-cols-3 gap-4">
                 {event.speakers.map((sid) => {
-                  const s = getUser(sid);
+                  const s = getUserSafe(sid);
                   return (
-                    <Link key={sid} to={`/app/profile/${s.slug}`} className="text-center group">
-                      <Avatar className="h-16 w-16 mx-auto ring-2 ring-primary/20 group-hover:ring-primary transition"><AvatarImage src={s.avatarUrl} /><AvatarFallback>{s.name[0]}</AvatarFallback></Avatar>
+                    <Link key={sid} to={profilePath(s)} className="text-center group">
+                      <Avatar className="h-16 w-16 mx-auto ring-2 ring-primary/20 group-hover:ring-primary transition"><AvatarImage src={s.avatarUrl} /><AvatarFallback>{userInitial(s.name)}</AvatarFallback></Avatar>
                       <div className="font-medium text-sm mt-2 group-hover:text-primary">{s.name}</div>
                       <div className="text-xs text-muted-foreground">{s.title}</div>
                     </Link>
@@ -194,10 +196,10 @@ export default function EventDetail() {
           <Card className="p-6">
             <h2 className="font-semibold text-lg">Who's going</h2>
             <div className="mt-4 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3">
-              {users.map((u) => (
-                <Link key={u.id} to={`/app/profile/${u.slug}`} className="text-center group">
-                  <Avatar className="h-12 w-12 mx-auto"><AvatarImage src={u.avatarUrl} /><AvatarFallback>{u.name[0]}</AvatarFallback></Avatar>
-                  <div className="text-[10px] mt-1 truncate group-hover:text-primary">{u.name.split(" ")[0]}</div>
+              {users.slice(0, 8).map((u) => (
+                <Link key={u.id} to={profilePath(u)} className="text-center group">
+                  <Avatar className="h-12 w-12 mx-auto"><AvatarImage src={u.avatarUrl} /><AvatarFallback>{userInitial(u.name)}</AvatarFallback></Avatar>
+                  <div className="text-[10px] mt-1 truncate group-hover:text-primary">{(u.name ?? "").split(" ")[0] || "Guest"}</div>
                 </Link>
               ))}
               <div className="h-12 w-12 mx-auto rounded-full bg-muted text-muted-foreground text-xs font-semibold flex items-center justify-center">+{total - users.length}</div>
@@ -226,8 +228,8 @@ export default function EventDetail() {
             <Button variant="outline" className="w-full mt-2" onClick={addToCalendar}><CalendarBlank className="h-4 w-4" /> Add to calendar</Button>
             <Button variant="outline" className="w-full mt-2" onClick={share}><ShareNetwork className="h-4 w-4" /> Share</Button>
             <div className="mt-5 text-xs text-muted-foreground">Hosted by</div>
-            <Link to={`/app/profile/${host.slug}`} className="mt-2 flex items-center gap-2 group">
-              <Avatar className="h-9 w-9"><AvatarImage src={host.avatarUrl} /><AvatarFallback>{host.name[0]}</AvatarFallback></Avatar>
+            <Link to={profilePath(host)} className="mt-2 flex items-center gap-2 group">
+              <Avatar className="h-9 w-9"><AvatarImage src={host.avatarUrl} /><AvatarFallback>{userInitial(host.name)}</AvatarFallback></Avatar>
               <div>
                 <div className="text-sm font-medium group-hover:text-primary">{host.name}</div>
                 <div className="text-xs text-muted-foreground">{host.title}</div>

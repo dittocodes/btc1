@@ -20,6 +20,7 @@ import { AvatarEditor } from "@/components/profile/AvatarEditor";
 import { ProfileCompletenessBanner } from "@/components/profile/ProfileCompletenessBanner";
 import { BadgeDisplay } from "@/components/profile/BadgeDisplay";
 import { cn } from "@/lib/utils";
+import { normalizeUserPayload, userInitial } from "@/lib/userUtils";
 
 const COVER_PRESETS = [
   { id: "default", label: "Purple", value: "var(--gradient-cover)" },
@@ -36,6 +37,7 @@ const profileSchema = z.object({
   bio: z.string().min(20, "Bio should be at least 20 characters").max(280, "Keep it under 280"),
   location: z.string().min(2).max(80),
   openTo: z.string().max(120).optional(),
+  skills: z.string().max(200).optional(),
   linkedin: z.string().url("Invalid URL").or(z.literal("")).optional(),
   github: z.string().url("Invalid URL").or(z.literal("")).optional(),
   twitter: z.string().url("Invalid URL").or(z.literal("")).optional(),
@@ -58,7 +60,10 @@ export default function Profile() {
       setFetchedUser(null);
       return;
     }
-    void usersApi.getBySlug(slug).then(setFetchedUser).catch(() => setFetchedUser(null));
+    void usersApi
+      .getBySlug(slug)
+      .then((data) => setFetchedUser(normalizeUserPayload(data as Record<string, unknown>, findUser(slug) ?? me)))
+      .catch(() => setFetchedUser(null));
   }, [slug, me.slug]);
   const baseUser = fetchedUser ?? findUser(slug || me.slug);
   const [editing, setEditing] = useState(false);
@@ -93,7 +98,7 @@ export default function Profile() {
           <div className="flex flex-col md:flex-row gap-6">
             <Avatar className="h-28 w-28 md:h-32 md:w-32 ring-4 ring-background shrink-0">
               <AvatarImage src={user.avatarUrl} />
-              <AvatarFallback>{user.name[0]}</AvatarFallback>
+              <AvatarFallback>{userInitial(user.name)}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               {!editing ? (
@@ -108,6 +113,11 @@ export default function Profile() {
                       .split(",")
                       .map((s) => s.trim())
                       .filter(Boolean);
+                    const skills = (values.skills ?? "")
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean)
+                      .map((name) => ({ name, level: 75 }));
                     const links = {
                       linkedin: values.linkedin || undefined,
                       github: values.github || undefined,
@@ -123,6 +133,7 @@ export default function Profile() {
                           bio: values.bio,
                           location: values.location,
                           openTo,
+                          skills: skills.length > 0 ? skills : undefined,
                           avatarUrl: extras.avatarUrl,
                           coverGradient: extras.coverGradient,
                           links,
@@ -170,7 +181,7 @@ export default function Profile() {
             <Card className="p-6 md:col-span-2">
               <h3 className="font-semibold mb-4">Skills & expertise</h3>
               <div className="space-y-3">
-                {user.skills.map((s) => (
+                {(user.skills ?? []).map((s) => (
                   <div key={s.name}>
                     <div className="flex justify-between text-sm mb-1">
                       <span>{s.name}</span><span className="text-muted-foreground">{s.level}</span>
@@ -293,7 +304,7 @@ function ViewMode({
       <p className="mt-4 max-w-2xl">{user!.bio}</p>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {user!.openTo.map((t) => (
+        {(user!.openTo ?? []).map((t) => (
           <span key={t} className="text-xs rounded-full border border-primary/30 bg-primary/5 text-primary px-2.5 py-1 font-medium">
             Open to · {t}
           </span>
@@ -301,9 +312,9 @@ function ViewMode({
       </div>
 
       <div className="mt-5 flex items-center gap-4 text-sm">
-        <div><span className="font-semibold">{user!.stats.followers.toLocaleString()}</span> <span className="text-muted-foreground">followers</span></div>
+        <div><span className="font-semibold">{(user!.stats?.followers ?? 0).toLocaleString()}</span> <span className="text-muted-foreground">followers</span></div>
         <div><span className="font-semibold">{user!.stats.following}</span> <span className="text-muted-foreground">following</span></div>
-        <div className="flex items-center gap-1"><Trophy className="h-3.5 w-3.5 text-primary" /><span className="font-semibold">{user!.reputation.toLocaleString()}</span> <span className="text-muted-foreground">reputation</span></div>
+        <div className="flex items-center gap-1"><Trophy className="h-3.5 w-3.5 text-primary" /><span className="font-semibold">{(user!.reputation ?? 0).toLocaleString()}</span> <span className="text-muted-foreground">reputation</span></div>
       </div>
 
       <div className="mt-4 flex gap-2">
@@ -345,11 +356,12 @@ function EditMode({
       company: user.company ?? "",
       bio: user.bio,
       location: user.location,
-      openTo: user.openTo.join(", "),
-      linkedin: user.links.linkedin ?? "",
-      github: user.links.github ?? "",
-      twitter: user.links.twitter ?? "",
-      website: user.links.website ?? "",
+      openTo: (user.openTo ?? []).join(", "),
+      skills: (user.skills ?? []).map((s) => s.name).join(", "),
+      linkedin: user.links?.linkedin ?? "",
+      github: user.links?.github ?? "",
+      twitter: user.links?.twitter ?? "",
+      website: user.links?.website ?? "",
     },
   });
 
@@ -418,6 +430,10 @@ function EditMode({
       <div>
         <Label htmlFor="openTo">Open to (comma-separated)</Label>
         <Input id="openTo" {...register("openTo")} className="mt-1" placeholder="Co-founder, Hiring, Investors" />
+      </div>
+      <div>
+        <Label htmlFor="skills">Skills (comma-separated, at least 3)</Label>
+        <Input id="skills" {...register("skills")} className="mt-1" placeholder="Product Strategy, Fintech, Go-to-Market" />
       </div>
       <div className="grid md:grid-cols-2 gap-4">
         <div>

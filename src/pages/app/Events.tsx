@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { EventCategory } from "@/mocks/events";
 import { useEventsList } from "@/hooks/domainQueries";
+import { eventPath } from "@/lib/normalize/domains";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,7 +12,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAI, getMatchedContent } from "@/contexts/AIContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { MatchScoreRing } from "@/components/common/MatchScoreRing";
-import { useDelayedLoading } from "@/hooks/use-delayed-loading";
 import { CardSkeleton } from "@/components/common/Skeletons";
 import { EmptyState } from "@/components/common/EmptyState";
 
@@ -19,24 +19,27 @@ const CATEGORIES: (EventCategory | "All")[] = ["All", "Demo Day", "Workshop", "M
 const TIME_PILLS = ["This week", "This month", "Free", "Online", "In-person"] as const;
 
 export default function Events() {
-  const { events } = useEventsList();
+  const { events, isLoading } = useEventsList();
   const { smartMatch } = useAI();
-  const loading = useDelayedLoading(500);
   const { user } = useAuth();
   const [cat, setCat] = useState<EventCategory | "All">("All");
   const [pills, setPills] = useState<string[]>([]);
 
-  const featured = events.find((e) => e.featured)!;
+  const safeEvents = useMemo(
+    () => (Array.isArray(events) ? events : []).filter((e) => e && e.slug),
+    [events],
+  );
+  const featured = safeEvents.find((e) => e.featured) ?? safeEvents[0];
   const list = useMemo(() => {
-    let l = events.filter((e) => !e.featured);
+    let l = safeEvents.filter((e) => !e.featured);
     if (cat !== "All") l = l.filter((e) => e.category === cat);
     if (pills.includes("Free")) l = l.filter((e) => e.price === 0);
     if (pills.includes("Online")) l = l.filter((e) => e.online);
     if (pills.includes("In-person")) l = l.filter((e) => !e.online);
-    const scored = getMatchedContent(l, user, smartMatch);
+    const scored = getMatchedContent(l, user, smartMatch, "event");
     if (!smartMatch) scored.sort((a, b) => +new Date(a.date) - +new Date(b.date));
-    return scored;
-  }, [cat, pills, smartMatch, user]);
+    return scored.filter((e) => e.slug);
+  }, [cat, pills, smartMatch, user, safeEvents]);
 
   return (
     <div className="container-wide py-8 space-y-8">
@@ -62,13 +65,14 @@ export default function Events() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Events</h1>
-          <p className="text-muted-foreground mt-1">{events.length} upcoming events in Bengaluru and online.</p>
+          <p className="text-muted-foreground mt-1">{safeEvents.length} upcoming events in Bengaluru and online.</p>
         </div>
         <Button asChild className="bg-gradient-purple shadow-button"><Link to="/app/events/new">+ Host event</Link></Button>
       </header>
 
       {/* Featured banner */}
-      <Link to={`/app/events/${featured.slug}`} className="block group">
+      {featured?.slug && (
+      <Link to={eventPath(featured)} className="block group">
         <Card className="p-0 overflow-hidden hover:shadow-card-hover transition-shadow">
           <div className="grid md:grid-cols-[1fr,1fr]">
             <div className="p-8 md:p-12 relative text-primary-foreground" style={{ background: featured.cover }}>
@@ -95,6 +99,7 @@ export default function Events() {
           </div>
         </Card>
       </Link>
+      )}
 
       {/* Tabs */}
       <Tabs value={cat} onValueChange={(v) => setCat(v as any)}>
@@ -120,7 +125,7 @@ export default function Events() {
         </div>
       )}
 
-      {loading ? (
+      {isLoading ? (
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}
         </div>
@@ -135,6 +140,7 @@ export default function Events() {
       <AnimatePresence mode="popLayout">
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
           {list.map((e, i) => (
+            e.slug ? (
             <motion.div
               key={e.id}
               layout
@@ -143,7 +149,7 @@ export default function Events() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04 }}
             >
-              <Link to={`/app/events/${e.slug}`} className="block">
+              <Link to={eventPath(e)} className="block">
                 <Card className="overflow-hidden hover:shadow-card-hover transition-shadow group">
                   <div className="h-32 relative text-primary-foreground p-4 flex flex-col justify-between" style={{ background: e.cover }}>
                     <div className="flex items-start justify-between">
@@ -167,6 +173,7 @@ export default function Events() {
                 </Card>
               </Link>
             </motion.div>
+            ) : null
           ))}
         </div>
       </AnimatePresence>

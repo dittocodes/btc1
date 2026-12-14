@@ -1,3 +1,5 @@
+import { getAuthToken } from "@/lib/demoMode";
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
 
 type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
@@ -10,7 +12,7 @@ function formatDetail(detail: unknown): string {
 }
 
 async function request<T>(method: HttpMethod, path: string, body?: unknown): Promise<T> {
-  const token = localStorage.getItem("access_token");
+  const token = getAuthToken();
   let res: Response;
   try {
     res = await fetch(`${API_BASE_URL}${path}`, {

@@ -6,16 +6,34 @@ import { hasPreviewAccess } from "@/lib/previewAccess";
  */
 export const isDemoMode = import.meta.env.VITE_DEMO_MODE === "true";
 
+const TOKEN_KEY = "access_token";
+
+/** Per-tab session token (sessionStorage — not shared across browser tabs). */
+export function getAuthToken(): string | null {
+  const session = sessionStorage.getItem(TOKEN_KEY);
+  if (session) return session;
+  // One-time migration from legacy localStorage (was shared across tabs).
+  const legacy = localStorage.getItem(TOKEN_KEY);
+  if (legacy) {
+    sessionStorage.setItem(TOKEN_KEY, legacy);
+    localStorage.removeItem(TOKEN_KEY);
+    return legacy;
+  }
+  return null;
+}
+
 export function hasAuthToken(): boolean {
-  return Boolean(localStorage.getItem("access_token"));
+  return Boolean(getAuthToken());
 }
 
 export function clearAuthToken(): void {
-  localStorage.removeItem("access_token");
+  sessionStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(TOKEN_KEY);
 }
 
 export function setAuthToken(token: string): void {
-  localStorage.setItem("access_token", token);
+  sessionStorage.setItem(TOKEN_KEY, token);
+  localStorage.removeItem(TOKEN_KEY);
 }
 
 /** Unauthenticated mock app access */

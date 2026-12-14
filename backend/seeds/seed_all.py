@@ -5,8 +5,9 @@ from sqlalchemy import select
 
 from app.database import AsyncSessionLocal, engine
 from app import models
+from app.domain_payload import enrich_domain_payload
 from app.security import hash_password
-from app.profile_service import sync_user_profile_row
+from app.profile_service import sync_user_profile_row, sync_user_related_tables
 from seeds.seed_data import SEED_DOMAIN_RECORDS, SEED_USERS, seed_password_for
 
 
@@ -46,6 +47,7 @@ async def seed_users() -> None:
                 db.add(row)
                 await db.flush()
             await sync_user_profile_row(db, row, payload)
+            await sync_user_related_tables(db, user_id, payload)
         await db.commit()
 
 
@@ -58,17 +60,22 @@ async def seed_domains() -> None:
                 )
             ).scalar_one_or_none()
             if exists:
-                continue
-            db.add(
-                models.JsonRecord(
-                    domain=domain,
-                    external_id=external_id,
-                    title=payload.get("title"),
-                    owner_id=payload.get("ownerId"),
-                    payload=payload,
-                    content=payload.get("description") or payload.get("body"),
+                exists.title = payload.get("title")
+                exists.owner_id = payload.get("ownerId") or payload.get("hostId") or payload.get("posterId") or payload.get("sellerId")
+                exists.payload = enrich_domain_payload(domain, payload, external_id)
+                exists.content = payload.get("description") or payload.get("body") or payload.get("desc")
+                exists.is_deleted = False
+            else:
+                db.add(
+                    models.JsonRecord(
+                        domain=domain,
+                        external_id=external_id,
+                        title=payload.get("title"),
+                        owner_id=payload.get("ownerId") or payload.get("hostId") or payload.get("posterId") or payload.get("sellerId"),
+                        payload=enrich_domain_payload(domain, payload, external_id),
+                        content=payload.get("description") or payload.get("body") or payload.get("desc"),
+                    )
                 )
-            )
         await db.commit()
 
 
@@ -76,31 +83,6 @@ async def seed_normalized_tables() -> None:
     async with AsyncSessionLocal() as db:
         if not (await db.execute(select(models.User).where(models.User.id == "u1"))).scalar_one_or_none():
             return
-
-        # Identity/Profile
-        if not (await db.execute(select(models.UserProfile).where(models.UserProfile.user_id == "u1"))).scalar_one_or_none():
-            db.add(
-                models.UserProfile(
-                    user_id="u1",
-                    company="NexaPay",
-                    title="Founder & CEO",
-                    avatar_url="https://i.pravatar.cc/150?u=priya-sharma",
-                    location="Indiranagar, Bengaluru",
-                    verified=True,
-                )
-            )
-        if not (await db.execute(select(models.UserSkill).where(models.UserSkill.id == "usk-1"))).scalar_one_or_none():
-            db.add(models.UserSkill(id="usk-1", user_id="u1", name="Fintech", level=5))
-        if not (await db.execute(select(models.UserLink).where(models.UserLink.id == "ul-1"))).scalar_one_or_none():
-            db.add(models.UserLink(id="ul-1", user_id="u1", platform="linkedin", url="https://linkedin.com/in/priya"))
-        if not (await db.execute(select(models.UserOpenTo).where(models.UserOpenTo.id == "uo-1"))).scalar_one_or_none():
-            db.add(models.UserOpenTo(id="uo-1", user_id="u1", value="Hiring"))
-        if not (await db.execute(select(models.UserInterest).where(models.UserInterest.id == "ui-1"))).scalar_one_or_none():
-            db.add(models.UserInterest(id="ui-1", user_id="u1", value="Payments"))
-        if not (await db.execute(select(models.UserProject).where(models.UserProject.id == "up-1"))).scalar_one_or_none():
-            db.add(models.UserProject(id="up-1", user_id="u1", name="NexaPay Core API"))
-        if not (await db.execute(select(models.UserEndorsement).where(models.UserEndorsement.id == "ue-1"))).scalar_one_or_none():
-            db.add(models.UserEndorsement(id="ue-1", user_id="u1", from_name="Rahul Verma", text="Strong execution speed."))
 
         # Talent
         if not (await db.execute(select(models.Listing).where(models.Listing.id == "lst-1"))).scalar_one_or_none():
@@ -249,10 +231,19 @@ async def seed_normalized_tables() -> None:
             )
         ).scalar_one_or_none():
             db.add(models.CofounderProfileSkillNeeded(id="csn-1", user_id="u1", value="Growth Marketing"))
-        if not (
-            await db.execute(select(models.CofounderMatch).where(models.CofounderMatch.id == "cm-1"))
-        ).scalar_one_or_none():
-            db.add(models.CofounderMatch(id="cm-1", user_a_id="u1", user_b_id="u2", score=94, status="discovered"))
+        for cm_id, user_b, score, status in [
+            ("cm-1", "u2", 94, "discovered"),
+            ("cm-2", "u4", 86, "viewed"),
+            ("cm-3", "u6", 71, "discovered"),
+        ]:
+            row = (await db.execute(select(models.CofounderMatch).where(models.CofounderMatch.id == cm_id))).scalar_one_or_none()
+            if row:
+                row.user_a_id = "u1"
+                row.user_b_id = user_b
+                row.score = score
+                row.status = status
+            else:
+                db.add(models.CofounderMatch(id=cm_id, user_a_id="u1", user_b_id=user_b, score=score, status=status))
 
         # Marketplace
         if not (await db.execute(select(models.Product).where(models.Product.id == "prd-1"))).scalar_one_or_none():

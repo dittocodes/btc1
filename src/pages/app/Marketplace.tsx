@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { MarketCategory, ListingType } from "@/mocks/marketplace";
 import { useMarketplaceProducts } from "@/hooks/domainQueries";
-import { getUser } from "@/mocks/users";
+import { getUserSafe, profilePath, userInitial } from "@/lib/userUtils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,7 +14,6 @@ import confetti from "canvas-confetti";
 import { useAI, getMatchedContent } from "@/contexts/AIContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { MatchScoreRing } from "@/components/common/MatchScoreRing";
-import { useDelayedLoading } from "@/hooks/use-delayed-loading";
 import { CardSkeleton } from "@/components/common/Skeletons";
 import { EmptyState } from "@/components/common/EmptyState";
 import { MarketplaceListingCard } from "@/components/marketplace/MarketplaceListingCard";
@@ -35,9 +34,12 @@ const LISTING_TYPES: { id: ListingType | "all"; label: string }[] = [
 ];
 
 export default function Marketplace() {
-  const { products } = useMarketplaceProducts();
+  const { products: rawProducts, isLoading } = useMarketplaceProducts();
+  const products = useMemo(
+    () => (Array.isArray(rawProducts) ? rawProducts : []).filter((p) => p?.id),
+    [rawProducts],
+  );
   const { smartMatch } = useAI();
-  const loading = useDelayedLoading(500);
   const { user } = useAuth();
   const [cat, setCat] = useState<MarketCategory | "All">("All");
   const [typeFilter, setTypeFilter] = useState<ListingType | "all">("all");
@@ -51,11 +53,11 @@ export default function Marketplace() {
       (p) =>
         (cat === "All" || p.category === cat) &&
         (typeFilter === "all" || p.listingType === typeFilter) &&
-        (!q || (p.title + p.desc + (p.tagline ?? "")).toLowerCase().includes(q.toLowerCase())),
+        (!q || `${p.title ?? ""}${p.desc ?? ""}${p.tagline ?? ""}`.toLowerCase().includes(q.toLowerCase())),
     );
     if (sort === "price-asc") l = [...l].sort((a, b) => priceNum(a.price) - priceNum(b.price));
     else if (sort === "price-desc") l = [...l].sort((a, b) => priceNum(b.price) - priceNum(a.price));
-    else if (sort === "rating") l = [...l].sort((a, b) => b.rating - a.rating);
+    else if (sort === "rating") l = [...l].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     else l = [...l].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
     if (smartMatch && sort === "featured") {
       return personalizeFeed(userToProfile(user), l, "marketplace") as typeof l;
@@ -166,7 +168,7 @@ export default function Marketplace() {
               <option value="price-desc">Price: high → low</option>
             </select>
           </div>
-          {loading ? (
+          {isLoading ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}
             </div>
@@ -194,7 +196,7 @@ export default function Marketplace() {
       <Dialog open={!!openId} onOpenChange={(v) => !v && setOpenId(null)}>
         <DialogContent className="max-w-2xl">
           {open && (() => {
-            const seller = getUser(open.sellerId);
+            const seller = getUserSafe(open.sellerId);
             const owned = purchased.has(open.id);
             return (
               <>
@@ -212,7 +214,7 @@ export default function Marketplace() {
                 </DialogHeader>
                 <p className="text-sm leading-relaxed">{open.desc}</p>
                 <div className="rounded-xl bg-muted/40 p-4 flex items-center gap-3">
-                  <Avatar className="h-10 w-10"><AvatarImage src={seller.avatarUrl} /><AvatarFallback>{seller.name[0]}</AvatarFallback></Avatar>
+                  <Avatar className="h-10 w-10"><AvatarImage src={seller.avatarUrl} /><AvatarFallback>{userInitial(seller.name)}</AvatarFallback></Avatar>
                   <div className="flex-1">
                     <div className="text-sm font-medium">{seller.name}</div>
                     <div className="text-xs text-muted-foreground">{seller.title}</div>
@@ -236,7 +238,8 @@ export default function Marketplace() {
   );
 }
 
-function priceNum(p: string) {
+function priceNum(p?: string) {
+  if (!p) return 0;
   const n = parseFloat(p.replace(/[^\d.]/g, ""));
   return isNaN(n) ? 0 : n;
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { getUser } from "@/mocks/users";
+import { getUserSafe, profilePath } from "@/lib/userUtils";
 import { useForumThread } from "@/hooks/domainQueries";
 import { forumApi } from "@/api/domains";
 import { hasAuthToken, isDemoMode } from "@/lib/demoMode";
@@ -30,7 +30,7 @@ export default function ForumThread() {
 
   if (!t) return <div className="container-wide py-12">Thread not found.</div>;
 
-  const a = getUser(t.authorId);
+  const a = getUserSafe(t.authorId);
 
   const postReply = async () => {
     if (reply.trim().length < 5) {
@@ -90,7 +90,7 @@ export default function ForumThread() {
               <span>· {t.postedAt} ago</span>
             </div>
             <h1 className="text-2xl font-bold mt-2">{t.title}</h1>
-            <Link to={`/app/profile/${a.slug}`} className="mt-3 flex items-center gap-2 group">
+            <Link to={profilePath(a)} className="mt-3 flex items-center gap-2 group">
               <Avatar className="h-8 w-8">
                 <AvatarImage src={a.avatarUrl} />
                 <AvatarFallback>{a.name[0]}</AvatarFallback>
@@ -135,7 +135,7 @@ export default function ForumThread() {
 
       <div className="mt-6 space-y-3">
         {replies.map((r) => {
-          const author = getUser(r.authorId);
+          const author = getUserSafe(r.authorId);
           return (
             <Card key={r.id} className="p-4">
               <div className="flex gap-3">

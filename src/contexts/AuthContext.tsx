@@ -9,6 +9,7 @@ import {
   setAuthToken,
 } from "@/lib/demoMode";
 import { clearPreviewAccess, hasPreviewAccess } from "@/lib/previewAccess";
+import { normalizeUserPayload } from "@/lib/userUtils";
 
 function initialUserId(): string {
   if (canAccessAppWithoutLogin() || !hasAuthToken()) return currentUserId;
@@ -32,28 +33,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 function payloadToUser(data: Record<string, unknown>, fallback: User): User {
-  return {
-    ...fallback,
-    id: String(data.id ?? fallback.id),
-    slug: String(data.slug ?? fallback.slug),
-    name: String(data.name ?? fallback.name),
-    role: (data.role as Role) ?? fallback.role,
-    title: String(data.title ?? fallback.title),
-    company: data.company ? String(data.company) : fallback.company,
-    avatarUrl: String(data.avatarUrl ?? fallback.avatarUrl),
-    coverGradient: String(data.coverGradient ?? fallback.coverGradient),
-    bio: String(data.bio ?? fallback.bio),
-    location: String(data.location ?? fallback.location),
-    reputation: Number(data.reputation ?? fallback.reputation),
-    verified: Boolean(data.verified ?? fallback.verified),
-    openTo: Array.isArray(data.openTo) ? (data.openTo as string[]) : fallback.openTo,
-    skills: Array.isArray(data.skills) ? (data.skills as User["skills"]) : fallback.skills,
-    links: (data.links as User["links"]) ?? fallback.links,
-    stats: (data.stats as User["stats"]) ?? fallback.stats,
-    github: data.github as User["github"],
-    projects: data.projects as User["projects"],
-    endorsements: data.endorsements as User["endorsements"],
-  };
+  return normalizeUserPayload(data, fallback);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -89,21 +69,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void refreshFromApi();
-  }, [refreshFromApi]);
-
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== "access_token") return;
-      if (e.newValue) void refreshFromApi();
-      else {
-        setApiUser(null);
-        setIsApiSession(false);
-        setProfilePatch({});
-        setUserId(canAccessAppWithoutLogin() ? currentUserId : "");
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
   }, [refreshFromApi]);
 
   useEffect(() => {
@@ -169,7 +134,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const baseUser = apiUser ?? (userId ? getUser(userId) : getUser(currentUserId));
-  const user = useMemo(() => ({ ...baseUser, ...profilePatch }), [baseUser, profilePatch]);
+  const user = useMemo(
+    () => normalizeUserPayload({ ...baseUser, ...profilePatch } as Record<string, unknown>, getUser(currentUserId)),
+    [baseUser, profilePatch],
+  );
 
   const isAuthenticated =
     canAccessAppWithoutLogin() || Boolean(apiUser) || (hasAuthToken() && !loading);

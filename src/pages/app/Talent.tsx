@@ -12,7 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MagnifyingGlass, Funnel, SquaresFour, List, Target, Suitcase, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { useDelayedLoading } from "@/hooks/use-delayed-loading";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { CardSkeleton } from "@/components/common/Skeletons";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useNotifications } from "@/contexts/NotificationsContext";
@@ -22,7 +22,6 @@ import { talentApi } from "@/api/domains";
 import { hasAuthToken, isDemoMode } from "@/lib/demoMode";
 import { featureFlags } from "@/api/client";
 import type { Listing } from "@/mocks/jobs";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 const TYPE_META: Record<ListingType | "all", { label: string }> = {
   all: { label: "All" },
@@ -37,9 +36,8 @@ const PAGE_SIZE = 12;
 
 export default function Talent() {
   const { user } = useAuth();
-  const { listings: sourceListings } = useTalentList();
+  const { listings: sourceListings, isLoading } = useTalentList();
   const { smartMatch } = useAI();
-  const loading = useDelayedLoading(500);
   const [type, setType] = useState<ListingType | "all">("all");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
@@ -52,7 +50,7 @@ export default function Talent() {
   const [applyListing, setApplyListing] = useState<Listing | null>(null);
   const { push } = useNotifications();
 
-  const listings = sourceListings.length ? sourceListings : allListings;
+  const listings = (sourceListings.length ? sourceListings : allListings).filter((x) => x?.id);
 
   const filtered = useMemo(() => {
     let l = [...listings];
@@ -209,7 +207,7 @@ export default function Talent() {
         </div>
       </div>
 
-      {loading ? (
+      {isLoading ? (
         <div className={cn(view === "grid" ? "grid md:grid-cols-2 xl:grid-cols-3 gap-5" : "space-y-3")}>
           {Array.from({ length: 6 }).map((_, i) => (
             <CardSkeleton key={i} />

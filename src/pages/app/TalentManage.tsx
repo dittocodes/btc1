@@ -222,11 +222,18 @@ export default function TalentManage() {
                         const u = getUser(a.applicantId);
                         const score = a.matchScore ?? 70;
                         return (
-                          <button
+                          <div
                             key={a.id}
-                            type="button"
+                            role="button"
+                            tabIndex={0}
                             onClick={() => setDetailAppId(a.id)}
-                            className="w-full text-left btc-card p-2 shadow-none hover:shadow-sm"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setDetailAppId(a.id);
+                              }
+                            }}
+                            className="w-full text-left btc-card p-2 shadow-none hover:shadow-sm cursor-pointer"
                           >
                             <div className="flex items-center gap-2">
                               <img src={u.avatarUrl} alt="" className="h-8 w-8 rounded-full" />
@@ -259,7 +266,7 @@ export default function TalentManage() {
                                 ))}
                               </SelectContent>
                             </Select>
-                          </button>
+                          </div>
                         );
                       })}
                     </div>

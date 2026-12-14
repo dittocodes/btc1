@@ -1,16 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState, useMemo } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 const TECH_SYMBOLS = [
-  "{ }", "</>", "⌘", "#", "@", "∑", "∞", "⚡", "◈", "⊕", "▲", "●",
-  "JS", "TS", "PY", "GO", "K8s", "API", "₹", "🚀", "⚙", "◎", "▽", "◉",
-  "01", "10", "{}", "[]", "//", "##", "&&", "||", ">_", "npm", "git", "fn()",
+  "{ }", "</>", "⌘", "∞", "⚡", "JS", "TS", "PY", "API", "₹", "🚀", "fn()",
 ];
 
-const COLORS = [
-  "#7C3AED", "#6D28D9", "#A78BFA", "#C4B5FD", "#8B5CF6",
-  "#4F46E5", "#818CF8", "#E879F9", "#34D399", "#60A5FA",
-];
+const COLORS = ["#7C3AED", "#A78BFA", "#8B5CF6", "#818CF8", "#C4B5FD", "#60A5FA"];
+
+type Phase = "scatter" | "converge" | "btc" | "wordmark" | "exit";
 
 interface FloatingSymbol {
   id: number;
@@ -21,6 +18,8 @@ interface FloatingSymbol {
   color: string;
   rotation: number;
   delay: number;
+  scatterX: number;
+  scatterY: number;
 }
 
 interface IntroLoaderProps {
@@ -29,53 +28,56 @@ interface IntroLoaderProps {
 }
 
 export function IntroLoader({ canExit, onAnimationExitReady }: IntroLoaderProps) {
-  const [phase, setPhase] = useState<"scatter" | "converge" | "btc" | "wordmark" | "exit">("scatter");
+  const reducedMotion = useReducedMotion();
+  const [phase, setPhase] = useState<Phase>("scatter");
   const [visible, setVisible] = useState(true);
-  const containerRef = useRef<HTMLDivElement>(null);
   const completedRef = useRef(false);
   const wordmarkReachedRef = useRef(false);
 
-  const [symbols] = useState<FloatingSymbol[]>(() =>
-    TECH_SYMBOLS.map((symbol, i) => ({
-      id: i,
-      symbol,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: 12 + Math.random() * 20,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      rotation: Math.random() * 360,
-      delay: Math.random() * 0.8,
-    })),
+  const symbols = useMemo<FloatingSymbol[]>(
+    () =>
+      TECH_SYMBOLS.map((symbol, i) => ({
+        id: i,
+        symbol,
+        x: 8 + Math.random() * 84,
+        y: 8 + Math.random() * 84,
+        size: 14 + Math.random() * 14,
+        color: COLORS[i % COLORS.length],
+        rotation: Math.random() * 40 - 20,
+        delay: i * 0.04,
+        scatterX: (Math.random() - 0.5) * 48,
+        scatterY: (Math.random() - 0.5) * 48,
+      })),
+    [],
   );
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
+    if (reducedMotion) {
       setVisible(false);
       onAnimationExitReady();
       return;
     }
 
-    const t1 = setTimeout(() => setPhase("converge"), 1200);
-    const t2 = setTimeout(() => setPhase("btc"), 2000);
-    const t3 = setTimeout(() => {
+    const t1 = window.setTimeout(() => setPhase("converge"), 900);
+    const t2 = window.setTimeout(() => setPhase("btc"), 1500);
+    const t3 = window.setTimeout(() => {
       wordmarkReachedRef.current = true;
       setPhase("wordmark");
-    }, 2600);
+    }, 2000);
 
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
     };
-  }, [onAnimationExitReady]);
+  }, [onAnimationExitReady, reducedMotion]);
 
   useEffect(() => {
     if (!canExit || !wordmarkReachedRef.current || phase === "exit") return;
     setPhase("exit");
   }, [canExit, phase]);
 
-  const handleExitComplete = () => {
+  const finish = () => {
     if (completedRef.current) return;
     completedRef.current = true;
     setVisible(false);
@@ -84,138 +86,128 @@ export function IntroLoader({ canExit, onAnimationExitReady }: IntroLoaderProps)
 
   useEffect(() => {
     if (phase !== "exit") return;
-    const fallback = setTimeout(handleExitComplete, 900);
-    return () => clearTimeout(fallback);
+    const fallback = window.setTimeout(finish, 700);
+    return () => window.clearTimeout(fallback);
   }, [phase]);
 
   if (!visible) return null;
 
+  const showSymbols = phase === "scatter" || phase === "converge";
+  const showBtc = phase === "btc" || phase === "wordmark" || phase === "exit";
+  const showWordmark = phase === "wordmark" || phase === "exit";
+
   return (
     <motion.div
-      ref={containerRef}
       className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden"
-      style={{ background: "radial-gradient(ellipse at center, #1a0a2e 0%, #0d0118 50%, #000000 100%)" }}
-      animate={phase === "exit" ? { y: "-100%", opacity: 0 } : { y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+      style={{
+        background: "radial-gradient(ellipse at center, #1a0a2e 0%, #0d0118 50%, #000000 100%)",
+        contain: "strict",
+        willChange: phase === "exit" ? "opacity" : "auto",
+      }}
+      initial={{ opacity: 1 }}
+      animate={{ opacity: phase === "exit" ? 0 : 1 }}
+      transition={{ duration: 0.55, ease: [0.4, 0, 0.2, 1] }}
       onAnimationComplete={() => {
-        if (phase === "exit") handleExitComplete();
+        if (phase === "exit") finish();
       }}
     >
-          <div
-            className="absolute inset-0 opacity-10"
+      <div
+        className="pointer-events-none absolute inset-0 opacity-10"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(124,58,237,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(124,58,237,0.3) 1px, transparent 1px)",
+          backgroundSize: "60px 60px",
+        }}
+      />
+
+      {showSymbols &&
+        symbols.map((sym) => (
+          <motion.span
+            key={sym.id}
+            className="pointer-events-none absolute select-none font-mono font-bold"
             style={{
-              backgroundImage:
-                "linear-gradient(rgba(124,58,237,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(124,58,237,0.3) 1px, transparent 1px)",
-              backgroundSize: "60px 60px",
+              color: sym.color,
+              fontSize: sym.size,
+              left: `${sym.x}%`,
+              top: `${sym.y}%`,
+              willChange: "transform, opacity",
             }}
-          />
-
-          {symbols.map((sym) => (
-            <motion.div
-              key={sym.id}
-              className="absolute font-mono font-bold select-none pointer-events-none"
-              style={{ color: sym.color, fontSize: sym.size, left: `${sym.x}%`, top: `${sym.y}%` }}
-              initial={{ opacity: 0, scale: 0, rotate: sym.rotation }}
-              animate={
-                phase === "scatter"
-                  ? {
-                      opacity: [0, 0.9, 0.7],
-                      scale: [0, 1.2, 1],
-                      rotate: [sym.rotation, sym.rotation + 20, sym.rotation],
-                      x: [(Math.random() - 0.5) * 60, 0],
-                      y: [(Math.random() - 0.5) * 60, 0],
-                      transition: { delay: sym.delay, duration: 0.6, ease: "backOut" },
-                    }
-                  : phase === "converge"
-                    ? {
-                        opacity: [0.7, 0.3, 0],
-                        scale: [1, 0.5, 0],
-                        x: `calc(50vw - ${sym.x}vw)`,
-                        y: `calc(50vh - ${sym.y}vh)`,
-                        transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] },
-                      }
-                    : { opacity: 0 }
-              }
-            >
-              {sym.symbol}
-            </motion.div>
-          ))}
-
-          <div className="relative z-10 flex flex-col items-center">
-            <div className="flex items-end gap-2 md:gap-4">
-              {"BTC".split("").map((letter, i) => (
-                <motion.span
-                  key={`${letter}-${i}`}
-                  className="font-black leading-none select-none font-display"
-                  style={{
-                    fontSize: "clamp(80px, 20vw, 200px)",
-                    background: "linear-gradient(135deg, #ffffff 0%, #C4B5FD 40%, #7C3AED 70%, #4F46E5 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    backgroundClip: "text",
-                    filter: "drop-shadow(0 0 40px rgba(124,58,237,0.8))",
-                  }}
-                  initial={{ opacity: 0, y: 60, scale: 0.3 }}
-                  animate={
-                    phase === "btc" || phase === "wordmark" || phase === "exit"
-                      ? {
-                          opacity: 1,
-                          y: 0,
-                          scale: 1,
-                          transition: { delay: i * 0.12, duration: 0.7, ease: [0.34, 1.56, 0.64, 1] },
-                        }
-                      : { opacity: 0 }
+            initial={{ opacity: 0, scale: 0.6, x: sym.scatterX, y: sym.scatterY, rotate: sym.rotation }}
+            animate={
+              phase === "scatter"
+                ? {
+                    opacity: 0.75,
+                    scale: 1,
+                    x: 0,
+                    y: 0,
+                    rotate: sym.rotation,
                   }
-                >
-                  {letter}
-                </motion.span>
-              ))}
-            </div>
-
-            <motion.div
-              className="mt-4 overflow-hidden"
-              initial={{ opacity: 0, height: 0 }}
-              animate={
-                phase === "wordmark" || phase === "exit"
-                  ? { opacity: 1, height: "auto", transition: { duration: 0.5, ease: "easeOut", delay: 0.2 } }
-                  : {}
-              }
-            >
-              <motion.p
-                className="text-center font-semibold tracking-[0.4em] text-violet-300 uppercase font-display"
-                style={{ fontSize: "clamp(11px, 2vw, 16px)" }}
-                initial={{ opacity: 0, letterSpacing: "0.1em" }}
-                animate={
-                  phase === "wordmark" || phase === "exit"
-                    ? { opacity: 1, letterSpacing: "0.4em", transition: { duration: 0.6, ease: "easeOut", delay: 0.3 } }
-                    : {}
-                }
-              >
-                BengaluruTech Community
-              </motion.p>
-            </motion.div>
-
-            <motion.div
-              className="mt-8 w-48 h-0.5 rounded-full overflow-hidden bg-white/10"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.5 } }}
-            >
-              <motion.div
-                className="h-full rounded-full"
-                style={{ background: "linear-gradient(90deg, #7C3AED, #C4B5FD)" }}
-                initial={{ width: "0%" }}
-                animate={{ width: "100%", transition: { duration: 3, ease: "easeInOut" } }}
-              />
-            </motion.div>
-          </div>
-
-          <div
-            className="absolute bottom-0 left-0 right-0 h-32 opacity-20"
-            style={{
-              background: "linear-gradient(to top, #7C3AED22, transparent)",
-              maskImage: "linear-gradient(to top, black 0%, transparent 100%)",
+                : {
+                    opacity: 0,
+                    scale: 0.4,
+                    x: `calc(50vw - ${sym.x}vw - 50%)`,
+                    y: `calc(50vh - ${sym.y}vh - 50%)`,
+                  }
+            }
+            transition={{
+              delay: phase === "scatter" ? sym.delay : 0,
+              duration: phase === "scatter" ? 0.5 : 0.55,
+              ease: phase === "scatter" ? "easeOut" : [0.4, 0, 0.2, 1],
             }}
+          >
+            {sym.symbol}
+          </motion.span>
+        ))}
+
+      <div className="relative z-10 flex flex-col items-center px-6">
+        <div className="flex items-end gap-2 md:gap-4">
+          {"BTC".split("").map((letter, i) => (
+            <motion.span
+              key={letter}
+              className="font-display select-none font-black leading-none"
+              style={{
+                fontSize: "clamp(80px, 20vw, 200px)",
+                background: "linear-gradient(135deg, #ffffff 0%, #C4B5FD 40%, #7C3AED 70%, #4F46E5 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+              }}
+              initial={false}
+              animate={
+                showBtc
+                  ? { opacity: 1, y: 0, scale: 1 }
+                  : { opacity: 0, y: 24, scale: 0.92 }
+              }
+              transition={{
+                delay: showBtc ? i * 0.08 : 0,
+                duration: 0.45,
+                ease: [0.25, 0.1, 0.25, 1],
+              }}
+            >
+              {letter}
+            </motion.span>
+          ))}
+        </div>
+
+        <motion.p
+          className="mt-4 text-center font-display text-xs font-semibold uppercase tracking-[0.35em] text-violet-300 md:text-sm"
+          initial={false}
+          animate={showWordmark ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+        >
+          BengaluruTech Community
+        </motion.p>
+
+        <div className="mt-8 h-0.5 w-48 overflow-hidden rounded-full bg-white/10">
+          <motion.div
+            className="h-full rounded-full"
+            style={{ background: "linear-gradient(90deg, #7C3AED, #C4B5FD)" }}
+            initial={{ width: "0%" }}
+            animate={{ width: "100%" }}
+            transition={{ duration: 2.8, ease: "linear" }}
           />
+        </div>
+      </div>
     </motion.div>
   );
 }

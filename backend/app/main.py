@@ -3,6 +3,7 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from mangum import Mangum
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,13 +12,24 @@ from app.database import get_db
 from app.routers import api_router
 from app.websocket import manager
 
-app = FastAPI(title=settings.APP_NAME, version="1.0.0")
+app = FastAPI(
+    title=settings.APP_NAME,
+    version="1.0.0",
+)
 
+# Create upload directories
 _upload_root = Path(settings.UPLOAD_DIR)
 _upload_root.mkdir(parents=True, exist_ok=True)
 (_upload_root / "avatars").mkdir(parents=True, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=str(_upload_root)), name="uploads")
 
+# Serve uploaded files
+app.mount(
+    "/uploads",
+    StaticFiles(directory=str(_upload_root)),
+    name="uploads",
+)
+
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -36,34 +48,70 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Register all API routes
 app.include_router(api_router)
 
 
-@app.get("/health")
-async def health(db: AsyncSession = Depends(get_db)) -> dict:
-    await db.execute(text("SELECT 1"))
-    return {"status": "ok", "db": "connected"}
+@app.get("/")
+async def root():
+    return {
+        "message": "BTC Backend API",
+        "status": "running",
+    }
 
+
+@app.get("/health")
+async def health(db: AsyncSession = Depends(get_db)):
+    await db.execute(text("SELECT 1"))
+    return {
+        "status": "ok",
+        "database": "connected",
+    }
+
+
+# -------------------------
+# WebSocket Endpoints
+# -------------------------
 
 @app.websocket("/ws/notifications")
-async def ws_notifications(websocket: WebSocket, user_id: str = "anonymous") -> None:
+async def ws_notifications(
+    websocket: WebSocket,
+    user_id: str = "anonymous",
+):
     channel = f"notifications:{user_id}"
+
     await manager.connect(channel, websocket)
+
     try:
         while True:
             message = await websocket.receive_text()
-            await manager.send(channel, {"echo": message})
+            await manager.send(
+                channel,
+                {"echo": message},
+            )
     except WebSocketDisconnect:
         manager.disconnect(channel, websocket)
 
 
 @app.websocket("/ws/messages")
-async def ws_messages(websocket: WebSocket, conversation_id: str = "general") -> None:
+async def ws_messages(
+    websocket: WebSocket,
+    conversation_id: str = "general",
+):
     channel = f"messages:{conversation_id}"
+
     await manager.connect(channel, websocket)
+
     try:
         while True:
             message = await websocket.receive_text()
-            await manager.send(channel, {"echo": message})
+            await manager.send(
+                channel,
+                {"echo": message},
+            )
     except WebSocketDisconnect:
         manager.disconnect(channel, websocket)
+
+
+# Lambda Handler
+handler = Mangum(app)

@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { AccessGate } from "@/components/common/AccessGate";
 import { fundDeals, portfolioCompanies } from "@/mocks/fund";
 import { useFundPanels } from "@/hooks/domainQueries";
-import { getUser } from "@/mocks/users";
+import { getUserSafe, profilePath } from "@/lib/userUtils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -27,7 +27,8 @@ function Sparkline({ data, color = "hsl(var(--primary))" }: { data: number[]; co
 }
 
 export default function Fund() {
-  const { panels: startups } = useFundPanels();
+  const { panels: rawStartups } = useFundPanels();
+  const startups = rawStartups.filter((s) => s?.slug);
   const { user } = useAuth();
   const isInvestor = user.role === "investor" || user.role === "admin";
   const [ndaOpen, setNdaOpen] = useState<string | null>(null);
@@ -204,7 +205,7 @@ function FundContent({
         </div>
         <div className="grid lg:grid-cols-2 gap-4">
           {startups.map((s, i) => {
-            const founder = getUser(s.founderId);
+            const founder = getUserSafe(s.founderId);
             const unlocked = signed?.has(s.slug);
             return (
               <motion.div key={s.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
@@ -225,26 +226,26 @@ function FundContent({
                   <div className="mt-5 grid grid-cols-3 gap-3 text-center">
                     <div className="rounded-lg bg-muted/40 p-3">
                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">MRR</div>
-                      <div className="font-bold mt-0.5">{s.traction.mrr}</div>
+                      <div className="font-bold mt-0.5">{s.traction?.mrr ?? "—"}</div>
                     </div>
                     <div className="rounded-lg bg-muted/40 p-3">
                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Growth</div>
-                      <div className="font-bold mt-0.5 text-emerald">{s.traction.growth}</div>
+                      <div className="font-bold mt-0.5 text-emerald">{s.traction?.growth ?? "—"}</div>
                     </div>
                     <div className="rounded-lg bg-muted/40 p-3">
                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Customers</div>
-                      <div className="font-bold mt-0.5">{s.traction.customers.toLocaleString()}</div>
+                      <div className="font-bold mt-0.5">{Number(s.traction?.customers ?? 0).toLocaleString()}</div>
                     </div>
                   </div>
 
                   <ul className="mt-4 space-y-1.5 text-sm">
-                    {s.highlights.map((h) => (
+                    {(s.highlights ?? []).map((h) => (
                       <li key={h} className="flex gap-2"><span className="text-primary">▸</span><span className="text-muted-foreground">{h}</span></li>
                     ))}
                   </ul>
 
                   <div className="mt-5 flex items-center justify-between">
-                    <Link to={`/app/profile/${founder.slug}`} className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary">
+                    <Link to={profilePath(founder)} className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary">
                       <Avatar className="h-7 w-7"><AvatarImage src={founder.avatarUrl} /><AvatarFallback>{founder.name[0]}</AvatarFallback></Avatar>
                       <div><div className="font-medium text-foreground">{founder.name}</div><div>Founder</div></div>
                     </Link>
@@ -296,8 +297,9 @@ function FundContent({
 // ────────────────────────────── Watermarked deck viewer
 function DeckViewer({ startup, viewerName, onClose, onRequestMeeting }: { startup: import("@/mocks/fund").Startup; viewerName: string; onClose: () => void; onRequestMeeting?: () => void }) {
   const [i, setI] = useState(0);
-  const slide = startup.deckSlides[i];
-  const total = startup.deckSlides.length;
+  const slides = startup.deckSlides ?? [];
+  const slide = slides[i] ?? { title: "Overview", body: "Deck not available yet." };
+  const total = Math.max(slides.length, 1);
 
   return (
     <div className="bg-foreground/95 text-background relative">
@@ -350,7 +352,7 @@ function DeckViewer({ startup, viewerName, onClose, onRequestMeeting }: { startu
             <CaretLeft className="h-4 w-4" /> Prev
           </Button>
           <div className="flex gap-1">
-            {startup.deckSlides.map((_, k) => (
+            {slides.map((_, k) => (
               <button key={k} onClick={() => setI(k)} className={cn("h-1.5 rounded-full transition-all", k === i ? "w-8 bg-background" : "w-1.5 bg-background/30")} />
             ))}
           </div>

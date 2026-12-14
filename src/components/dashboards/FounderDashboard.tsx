@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { Eye, Users, Coins, Suitcase, Handshake, Vault, CalendarBlank, ChatTeardropDots, Star } from "@phosphor-icons/react";
 import { useAuth } from "@/contexts/AuthContext";
+import { getUserSafe, profilePath, firstName } from "@/lib/userUtils";
+import { eventPath } from "@/lib/normalize/domains";
+import { events } from "@/mocks/events";
 import { DashboardLayout, WelcomeBar, QuickStats, PriorityActions, SidebarWidget } from "./_shared";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getUser } from "@/mocks/users";
-import { events } from "@/mocks/events";
 
 export function FounderDashboard() {
   const { user } = useAuth();
@@ -15,7 +16,7 @@ export function FounderDashboard() {
     <DashboardLayout
       welcome={
         <WelcomeBar
-          greeting={`Welcome back, ${user.name.split(" ")[0]} 👋`}
+          greeting={`Welcome back, ${firstName(user.name)} 👋`}
           subtitle={`${startup?.name ?? "Your startup"} · ${startup?.stage ?? "Seed"} · ${startup?.runway ?? "—"} runway. Here's what needs you today.`}
           ctaLabel="+ Post opportunity"
           ctaTo="/app/talent/new"
@@ -70,7 +71,7 @@ export function FounderDashboard() {
         <>
           <SidebarWidget title="Co-founder matches" icon={<Handshake className="h-4 w-4 text-primary" />} action={<Link to="/app/cofounder" className="text-xs text-primary hover:underline">View all</Link>}>
             <div className="space-y-3">
-              {[getUser("u2"), getUser("u4")].map((p) => (
+              {[getUserSafe("u2"), getUserSafe("u4")].map((p) => (
                 <div key={p.id} className="flex items-center gap-3">
                   <Avatar className="h-9 w-9"><AvatarImage src={p.avatarUrl} /><AvatarFallback>{p.name[0]}</AvatarFallback></Avatar>
                   <div className="flex-1 min-w-0">
@@ -85,8 +86,8 @@ export function FounderDashboard() {
 
           <SidebarWidget title="Upcoming events" icon={<CalendarBlank className="h-4 w-4 text-primary" />}>
             <div className="space-y-3">
-              {events.slice(0, 3).map((e) => (
-                <Link to={`/app/events/${e.slug}`} key={e.id} className="flex gap-3 group">
+              {events.filter((e) => e.slug).slice(0, 3).map((e) => (
+                <Link to={eventPath(e)} key={e.id} className="flex gap-3 group">
                   <div className="h-12 w-12 rounded-lg flex items-center justify-center text-xl shrink-0" style={{ background: e.cover }}>
                     {e.emoji}
                   </div>
@@ -103,7 +104,7 @@ export function FounderDashboard() {
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between"><span className="text-muted-foreground">New members</span><span className="font-semibold">+42 this week</span></div>
               <div className="flex items-center justify-between"><span className="text-muted-foreground">Hot thread</span><span className="font-semibold text-primary">#fundraising</span></div>
-              <div className="flex items-center justify-between"><span className="text-muted-foreground">Your reputation</span><span className="font-semibold flex items-center gap-1"><Star weight="fill" className="h-3 w-3 text-amber" />{user.reputation.toLocaleString()}</span></div>
+              <div className="flex items-center justify-between"><span className="text-muted-foreground">Your reputation</span><span className="font-semibold flex items-center gap-1"><Star weight="fill" className="h-3 w-3 text-amber" />{(user.reputation ?? 0).toLocaleString()}</span></div>
             </div>
           </SidebarWidget>
         </>

@@ -105,7 +105,7 @@ export default function MentorBook() {
         </div>
         <div className="text-right">
           <div className="text-xs text-muted-foreground">Total</div>
-          <div className="text-xl font-bold flex items-center"><CurrencyInr className="h-4 w-4" />{mentor.pricePerHour.toLocaleString()}</div>
+          <div className="text-xl font-bold flex items-center"><CurrencyInr className="h-4 w-4" />{(mentor.pricePerHour ?? 0).toLocaleString()}</div>
         </div>
       </Card>
 
@@ -179,7 +179,7 @@ export default function MentorBook() {
                   <div className="flex justify-between"><span className="text-muted-foreground">Mentor</span><span className="font-medium">{u.name}</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Type</span><span className="font-medium capitalize">{type}</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">When</span><span className="font-medium">{date?.toDateString()} · {slot || "—"}</span></div>
-                  <div className="flex justify-between border-t pt-3"><span className="font-semibold">Total</span><span className="font-bold flex items-center"><CurrencyInr className="h-4 w-4" />{mentor.pricePerHour.toLocaleString()}</span></div>
+                  <div className="flex justify-between border-t pt-3"><span className="font-semibold">Total</span><span className="font-bold flex items-center"><CurrencyInr className="h-4 w-4" />{(mentor.pricePerHour ?? 0).toLocaleString()}</span></div>
                 </div>
                 <div className="mt-6 p-4 rounded-xl bg-muted/50 text-xs text-muted-foreground">
                   💳 Payment is mocked in this preview. In production we'd hand off to Stripe / Razorpay.

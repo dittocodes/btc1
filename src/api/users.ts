@@ -1,3 +1,4 @@
+import { getAuthToken } from "@/lib/demoMode";
 import { api, featureFlags } from "./client";
 import type { User } from "@/mocks/users";
 
@@ -17,6 +18,7 @@ export type ProfileUpdatePayload = {
   bio?: string;
   location?: string;
   openTo?: string[];
+  skills?: { name: string; level: number }[];
   avatarUrl?: string;
   coverGradient?: string;
   links?: {
@@ -38,7 +40,7 @@ export const usersApi = {
   updateMe: (payload: ProfileUpdatePayload) => api.patch<User>("/api/users/me", payload),
 
   uploadAvatar: async (file: File): Promise<{ avatarUrl: string }> => {
-    const token = localStorage.getItem("access_token");
+    const token = getAuthToken();
     const form = new FormData();
     form.append("file", file);
     const res = await fetch(`${API_BASE_URL}/api/users/me/avatar`, {

@@ -40,7 +40,7 @@ function LandingContent() {
 }
 
 export default function Index() {
-  const { preloadReady, mountThresholdMet } = useLandingBoot();
+  const { preloadReady } = useLandingBoot();
   const [minIntroElapsed, setMinIntroElapsed] = useState(false);
   const [animationExitReady, setAnimationExitReady] = useState(false);
   const isMobile = useIsMobile();
@@ -49,8 +49,6 @@ export default function Index() {
 
   const bootReady = preloadReady && animationExitReady;
   const canExit = preloadReady && minIntroElapsed;
-  const paused = mountThresholdMet && !bootReady;
-  const showLanding = mountThresholdMet;
 
   useEffect(() => {
     const timer = window.setTimeout(() => setMinIntroElapsed(true), MIN_INTRO_MS);
@@ -105,40 +103,24 @@ export default function Index() {
   }, [bootReady, isMobile]);
 
   return (
-    <LandingBootContext.Provider value={{ bootReady, paused }}>
+    <LandingBootContext.Provider value={{ bootReady, paused: false }}>
       <IntroLoader
         canExit={canExit}
         onAnimationExitReady={() => setAnimationExitReady(true)}
       />
 
-      {showLanding && (
-        <div
-          data-booting={paused ? "true" : undefined}
-          aria-hidden={paused}
-          className={
-            bootReady
-              ? undefined
-              : "fixed inset-0 opacity-0 pointer-events-none invisible overflow-hidden"
-          }
-        >
-          <AnimatePresence>
-            {bootReady ? (
-              <motion.div
-                key="landing-visible"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-              >
-                <LandingContent />
-              </motion.div>
-            ) : (
-              <div key="landing-hidden">
-                <LandingContent />
-              </div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
+      <AnimatePresence>
+        {bootReady && (
+          <motion.div
+            key="landing"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          >
+            <LandingContent />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </LandingBootContext.Provider>
   );
 }

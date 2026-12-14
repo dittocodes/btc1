@@ -33,9 +33,9 @@ export default function CommunityJoin() {
     !!user.bio && user.bio.length > 40,
     !!user.title,
     !!user.company,
-    user.skills.length >= 3,
-    !!user.links.linkedin || !!user.links.github,
-    user.openTo.length >= 1,
+    (user.skills?.length ?? 0) >= 3,
+    !!user.links?.linkedin || !!user.links?.github,
+    (user.openTo?.length ?? 0) >= 1,
   ];
   const completeness = Math.round((checks.filter(Boolean).length / checks.length) * 100);
   const lowCompleteness = completeness < 80;
@@ -75,7 +75,7 @@ export default function CommunityJoin() {
           <div>
             <Label>Pre-filled from your profile</Label>
             <div className="mt-2 flex items-center gap-3 p-3 rounded-xl bg-muted/50">
-              <Avatar className="h-10 w-10"><AvatarImage src={user.avatarUrl} /><AvatarFallback>{user.name[0]}</AvatarFallback></Avatar>
+              <Avatar className="h-10 w-10"><AvatarImage src={user.avatarUrl} /><AvatarFallback>{user.name?.[0] ?? "?"}</AvatarFallback></Avatar>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-medium">{user.name} <span className="text-muted-foreground font-normal">· {user.role}</span></div>
                 <div className="text-xs text-muted-foreground truncate">{user.title}{user.company && ` · ${user.company}`} · {user.location}</div>

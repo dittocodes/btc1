@@ -98,7 +98,7 @@ export default function AdminOverview() {
                   {s.delta}
                 </span>
               </div>
-              <div className="text-3xl font-bold mt-2">{s.value.toLocaleString()}</div>
+              <div className="text-3xl font-bold mt-2">{(s.value ?? 0).toLocaleString()}</div>
               <div className="mt-1 -mx-1"><Sparkline data={s.trend} up={up} /></div>
             </Card>
           );

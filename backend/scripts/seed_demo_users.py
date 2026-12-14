@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upsert demo users for every role (u1–u7). Run from backend/: python scripts/seed_demo_users.py"""
+"""Upsert demo users (u1–u18 sample profiles). Run from backend/: python scripts/seed_demo_users.py"""
 
 import asyncio
 import sys
@@ -11,7 +11,7 @@ from sqlalchemy import select
 
 from app.database import AsyncSessionLocal, engine
 from app.models import User
-from app.profile_service import sync_user_profile_row
+from app.profile_service import sync_user_profile_row, sync_user_related_tables
 from app.security import hash_password
 from seeds.seed_data import ADMIN_EMAIL, ADMIN_PASSWORD, DEMO_PASSWORD, SEED_USERS, USER_EMAIL, USER_PASSWORD, seed_password_for
 
@@ -56,6 +56,7 @@ async def upsert_demo_users() -> None:
                 await db.flush()
 
             await sync_user_profile_row(db, row, row.payload)
+            await sync_user_related_tables(db, row.id, row.payload)
 
         await db.commit()
 

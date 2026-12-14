@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.models import JsonRecord, User
-from app.profile_service import sync_user_profile_row
+from app.profile_service import sync_user_profile_row, sync_user_related_tables
 from app.security import hash_password
 from app.setup_tokens import store_setup_token
 from app.tasks import send_email
@@ -48,24 +48,38 @@ async def provision_user_from_approval(
     slug_rows = (await db.execute(select(User.slug))).scalars().all()
     slug = _unique_slug(name, set(slug_rows))
 
+    interests = app_data.get("interests") or []
+    prof_detail = (app_data.get("profDetail") or "").strip()
+    skills = [{"name": label, "level": 70} for label in interests[:6]]
+    if len(skills) < 3 and prof_detail:
+        skills.append({"name": prof_detail, "level": 75})
+
     payload = {
         "id": "",
         "slug": slug,
         "name": name,
         "role": role,
-        "title": app_data.get("profDetail") or f"{role.replace('_', ' ').title()}",
-        "company": "",
+        "title": prof_detail or f"{role.replace('_', ' ').title()}",
+        "company": prof_detail if role == "founder" else "",
         "avatarUrl": f"https://i.pravatar.cc/150?u={slug}",
         "coverGradient": "var(--gradient-cover)",
         "bio": app_data.get("bio") or "",
         "location": app_data.get("location") or "Bengaluru",
         "reputation": 0,
         "verified": False,
-        "openTo": app_data.get("interests") or [],
-        "skills": [],
+        "openTo": interests[:8] if interests else [],
+        "skills": skills,
         "links": {},
         "stats": {"followers": 0, "following": 0, "posts": 0},
     }
+    if role == "founder" and prof_detail:
+        payload["startup"] = {
+            "name": prof_detail,
+            "stage": "Pre-seed",
+            "gmv": "—",
+            "runway": "—",
+            "teamSize": 1,
+        }
     if app_data.get("linkedin"):
         payload["links"]["linkedin"] = app_data["linkedin"]
     if app_data.get("github"):
@@ -86,6 +100,7 @@ async def provision_user_from_approval(
     payload["id"] = user.id
     user.payload = payload
     await sync_user_profile_row(db, user, payload)
+    await sync_user_related_tables(db, user.id, payload)
 
     token = secrets.token_urlsafe(32)
     await store_setup_token(db, token=token, user_id=user.id, email=email)

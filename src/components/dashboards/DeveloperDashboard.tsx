@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { GitBranch, Star, Suitcase, Code, Handshake, ChatTeardropDots } from "@phosphor-icons/react";
 import { useAuth } from "@/contexts/AuthContext";
+import { firstName } from "@/lib/userUtils";
 import { DashboardLayout, WelcomeBar, QuickStats, PriorityActions, SidebarWidget } from "./_shared";
 import { listings } from "@/mocks/jobs";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ export function DeveloperDashboard() {
       }
       welcome={
         <WelcomeBar
-          greeting={`Hey ${user.name.split(" ")[0]} 👨‍💻`}
+          greeting={`Hey ${firstName(user.name)} 👨‍💻`}
           subtitle={`${gh?.contributions ?? 0} contributions · ${gh?.stars ?? 0} stars across ${gh?.repos ?? 0} repos. ${matchedJobs.length} new roles match your stack.`}
           ctaLabel="Browse Talent Board"
           ctaTo="/app/talent"

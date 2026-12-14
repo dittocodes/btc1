@@ -223,7 +223,7 @@ export function GlobalSearch() {
                   <Student className="text-muted-foreground" />
                   <div className="flex flex-col">
                     <span className="font-medium">{u.name}</span>
-                    <span className="text-xs text-muted-foreground">{m.expertise.slice(0, 2).join(" · ")} · ₹{m.pricePerHour.toLocaleString()}/hr</span>
+                    <span className="text-xs text-muted-foreground">{m.expertise.slice(0, 2).join(" · ")} · ₹{(m.pricePerHour ?? 0).toLocaleString()}/hr</span>
                   </div>
                 </CommandItem>
               );

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useForumData } from "@/hooks/domainQueries";
-import { getUser } from "@/mocks/users";
+import { getUserSafe, profilePath } from "@/lib/userUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,19 +17,17 @@ import { toast } from "sonner";
 import { notify } from "@/lib/notificationEvents";
 import { useNotifications } from "@/contexts/NotificationsContext";
 import { useAI, getMatchedContent } from "@/contexts/AIContext";
-import { useDelayedLoading } from "@/hooks/use-delayed-loading";
 import { ListSkeleton } from "@/components/common/Skeletons";
 import { EmptyState } from "@/components/common/EmptyState";
 
 type Vote = 1 | -1 | 0;
 
 export default function Forum() {
-  const { channels: apiChannels, threads: apiThreads } = useForumData();
+  const { channels: apiChannels, threads: apiThreads, isLoading } = useForumData();
   const { user } = useAuth();
   const { push } = useNotifications();
   const { smartMatch } = useAI();
-  const loading = useDelayedLoading(500);
-  const visibleChannels = apiChannels.filter((c) => !c.restrictTo || c.restrictTo.includes(user.role));
+  const visibleChannels = apiChannels.filter((c) => c?.id && (!c.restrictTo || c.restrictTo.includes(user.role)));
   const [channels, setChannels] = useState(visibleChannels);
   const [threads, setThreads] = useState(apiThreads);
   useEffect(() => setThreads(apiThreads), [apiThreads]);
@@ -80,10 +78,10 @@ export default function Forum() {
   };
 
   let list = activeChannel === "all"
-    ? threads.filter((t) => allowedChannelIds.has(t.channelId))
-    : threads.filter((t) => t.channelId === activeChannel && allowedChannelIds.has(t.channelId));
+    ? threads.filter((t) => t?.id && allowedChannelIds.has(t.channelId))
+    : threads.filter((t) => t?.id && t.channelId === activeChannel && allowedChannelIds.has(t.channelId));
   if (smartMatch && sort === "hot") {
-    list = getMatchedContent(list as any, user, true) as any;
+    list = getMatchedContent(list as any, user, true, "forum") as any;
   } else if (sort === "hot") {
     list = [...list].sort((a, b) => (Number(b.trending ?? false) - Number(a.trending ?? false)) || (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes));
   }
@@ -127,7 +125,7 @@ export default function Forum() {
               Recommended for you
             </div>
           )}
-          {loading ? (
+          {isLoading ? (
             <ListSkeleton count={4} />
           ) : list.length === 0 ? (
             <EmptyState
@@ -140,7 +138,8 @@ export default function Forum() {
           <div className="space-y-3">
             <AnimatePresence>
               {list.map((t) => {
-                const a = getUser(t.authorId);
+                if (!t?.id) return null;
+                const a = getUserSafe(t.authorId);
                 const ch = channels.find((c) => c.id === t.channelId);
                 const v = votes[t.id] ?? 0;
                 return (
@@ -163,7 +162,7 @@ export default function Forum() {
                             <span className="hover:text-primary">#{ch?.name}</span>
                             <span>· {t.postedAt} ago</span>
                             <span>· by</span>
-                            <Link to={`/app/profile/${a.slug}`} className="flex items-center gap-1 hover:text-primary">
+                            <Link to={profilePath(a)} className="flex items-center gap-1 hover:text-primary">
                               <Avatar className="h-4 w-4"><AvatarImage src={a.avatarUrl} /><AvatarFallback>{a.name[0]}</AvatarFallback></Avatar>
                               {a.name}
                             </Link>

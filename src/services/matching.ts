@@ -199,10 +199,10 @@ const MATCHERS: Partial<Record<FeedItemType, (user: UserProfile, item: unknown) 
 
 export function userToProfile(user: User): UserProfile {
   return {
-    techStack: user.skills.map((s) => s.name),
+    techStack: (user.skills ?? []).map((s) => s.name),
     location: user.location,
     reputation: user.reputation,
-    interests: user.openTo,
+    interests: user.openTo ?? [],
     role: user.role,
     yearsExperience: user.role === "developer" ? 5 : 2,
   };

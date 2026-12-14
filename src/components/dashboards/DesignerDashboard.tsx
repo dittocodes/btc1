@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { PaintBrush, Eye, Handshake, Suitcase, Palette, ChatTeardropDots } from "@phosphor-icons/react";
 import { useAuth } from "@/contexts/AuthContext";
+import { firstName } from "@/lib/userUtils";
 import { DashboardLayout, WelcomeBar, QuickStats, PriorityActions, SidebarWidget } from "./_shared";
 
 export function DesignerDashboard() {
@@ -10,7 +11,7 @@ export function DesignerDashboard() {
     <DashboardLayout
       welcome={
         <WelcomeBar
-          greeting={`Hey ${user.name.split(" ")[0]} 🎨`}
+          greeting={`Hey ${firstName(user.name)} 🎨`}
           subtitle={`${info?.tools.join(" · ") ?? "Figma · Framer"}. 6 founders are looking for a design partner this week.`}
           ctaLabel="Find a co-founder"
           ctaTo="/app/cofounder"

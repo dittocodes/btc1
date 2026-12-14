@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Chalkboard, Star, Coins, CalendarBlank, ChatTeardropDots, Clock } from "@phosphor-icons/react";
 import { useAuth } from "@/contexts/AuthContext";
+import { firstName } from "@/lib/userUtils";
 import { DashboardLayout, WelcomeBar, QuickStats, PriorityActions, SidebarWidget } from "./_shared";
 import { Card } from "@/components/ui/card";
 import { LineChart, Line, ResponsiveContainer, Tooltip, XAxis } from "recharts";
@@ -21,7 +22,7 @@ export function MentorDashboard() {
     <DashboardLayout
       welcome={
         <WelcomeBar
-          greeting={`Hi ${user.name.split(" ")[0]}`}
+          greeting={`Hi ${firstName(user.name)}`}
           subtitle={`${m?.sessions ?? 0} sessions · ${m?.rating ?? 0}★ avg rating. Next slot: ${m?.nextSlot ?? "—"}.`}
           ctaLabel="Manage availability"
           ctaTo="/app/settings?tab=mentorship"

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Vault, TrendUp, FileText, Handshake, Buildings, Coins } from "@phosphor-icons/react";
 import { useAuth } from "@/contexts/AuthContext";
+import { firstName } from "@/lib/userUtils";
 import { DashboardLayout, WelcomeBar, QuickStats, PriorityActions, SidebarWidget } from "./_shared";
 import { Button } from "@/components/ui/button";
 
@@ -12,7 +13,7 @@ export function InvestorDashboard() {
     <DashboardLayout
       welcome={
         <WelcomeBar
-          greeting={`Welcome, ${user.name.split(" ")[0]}`}
+          greeting={`Welcome, ${firstName(user.name)}`}
           subtitle={`${fund?.name ?? "Your fund"} · ${fund?.aum ?? "—"} AUM · ${fund?.portfolio ?? 0} portfolio companies. 4 new deals match your thesis.`}
           ctaLabel="Open Fund"
           ctaTo="/app/fund"

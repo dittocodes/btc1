@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { userInitial } from "@/lib/userUtils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Camera, Link, CircleNotch, Trash, UploadSimple } from "@phosphor-icons/react";
@@ -96,7 +97,7 @@ export function AvatarEditor({
       <div className="relative group">
         <Avatar className="h-28 w-28 ring-4 ring-background">
           <AvatarImage src={avatarUrl} alt={name} />
-          <AvatarFallback>{name[0]}</AvatarFallback>
+          <AvatarFallback>{userInitial(name)}</AvatarFallback>
         </Avatar>
         {!disabled && (
           <button

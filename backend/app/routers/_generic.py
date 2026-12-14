@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.domain_payload import enrich_domain_payload
 from app.database import get_db
 from app.deps import get_current_user
 from app.models import JsonRecord, User
@@ -32,17 +33,18 @@ def build_generic_router(prefix: str, domain: str, tags: list[str]) -> APIRouter
         db: AsyncSession = Depends(get_db),
         me: User = Depends(get_current_user),
     ) -> dict:
+        payload = enrich_domain_payload(domain, req.payload, req.external_id)
         row = JsonRecord(
             domain=domain,
             external_id=req.external_id,
-            title=req.title,
+            title=req.title or payload.get("title"),
             owner_id=req.owner_id or me.id,
             role_gate=req.role_gate,
             status=req.status or "active",
-            payload=req.payload,
+            payload=payload,
             meta=req.meta,
             score=req.score or 0,
-            content=req.content,
+            content=req.content or payload.get("description") or payload.get("body") or payload.get("desc"),
         )
         db.add(row)
         await db.commit()

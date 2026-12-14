@@ -31,7 +31,7 @@ export const EventCard = memo(function EventCard({ event, compact = false, previ
         <div className="mt-3 flex items-center justify-between text-xs text-zinc-500">
           <span className="flex items-center gap-1">
             <MapPin size={12} aria-hidden />
-            {event.online ? "Online" : event.location.split(",")[0]}
+            {event.online ? "Online" : (event.location ?? "Bengaluru").split(",")[0]}
           </span>
           <span className="flex items-center gap-1 font-semibold text-zinc-800">
             <UsersThree size={12} aria-hidden />

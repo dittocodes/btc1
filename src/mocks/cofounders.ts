@@ -1,4 +1,5 @@
 export type CofounderMatch = {
+  id?: string;
   userId: string;
   score: number;
   youBring: string[];

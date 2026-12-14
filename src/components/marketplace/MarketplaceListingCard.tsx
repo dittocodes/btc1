@@ -48,11 +48,11 @@ export const MarketplaceListingCard = memo(function MarketplaceListingCard({
       </div>
       <div className="mt-3 flex gap-3">
         <div className="h-16 w-16 rounded-xl bg-zinc-100 flex items-center justify-center text-3xl shrink-0">
-          {product.emoji || product.title[0]}
+          {product.emoji || product.title?.trim()?.[0] || "📦"}
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-semibold text-lg text-zinc-900 leading-tight line-clamp-2">{product.title}</h3>
-          <p className="text-sm text-zinc-600 line-clamp-2 mt-0.5">{product.tagline || product.desc}</p>
+          <p className="text-sm text-zinc-600 line-clamp-2 mt-0.5">{product.tagline || product.desc || ""}</p>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-1">
@@ -66,7 +66,7 @@ export const MarketplaceListingCard = memo(function MarketplaceListingCard({
         </Link>
         <span className="flex items-center gap-0.5 text-amber-600">
           <Star size={12} weight="fill" aria-hidden />
-          {product.rating} ({product.reviews})
+          {product.rating ?? 0} ({product.reviews ?? 0})
         </span>
       </div>
       <div className="mt-auto pt-4 flex items-center gap-2 border-t border-zinc-100 mt-4">

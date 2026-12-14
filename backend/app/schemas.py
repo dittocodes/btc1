@@ -31,6 +31,11 @@ class UserLinksUpdate(BaseModel):
     website: str | None = None
 
 
+class SkillUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    level: int = Field(default=70, ge=0, le=100)
+
+
 class ProfileUpdateRequest(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=150)
     title: str | None = Field(default=None, min_length=2, max_length=150)
@@ -38,6 +43,7 @@ class ProfileUpdateRequest(BaseModel):
     bio: str | None = Field(default=None, min_length=0, max_length=2000)
     location: str | None = Field(default=None, max_length=200)
     openTo: list[str] | None = None
+    skills: list[SkillUpdate] | None = None
     avatarUrl: str | None = Field(default=None, max_length=500)
     coverGradient: str | None = Field(default=None, max_length=500)
     links: UserLinksUpdate | None = None

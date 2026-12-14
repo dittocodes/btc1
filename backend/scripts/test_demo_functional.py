@@ -90,6 +90,103 @@ async def run_case(
     return c
 
 
+async def validate_domain_shapes(
+    client: httpx.AsyncClient,
+    token: str,
+    role: str,
+) -> list[Case]:
+    """Smoke-check list payloads have fields the UI requires."""
+    out: list[Case] = []
+    specs: list[tuple[str, str, str]] = [
+        ("events-shape", "/api/events", "slug"),
+        ("talent-shape", "/api/talent", "id"),
+        ("forum-threads-shape", "/api/forum/threads", "id"),
+        ("mentors-shape", "/api/mentors", "userId"),
+        ("fund-shape", "/api/fund/panels", "slug"),
+        ("marketplace-shape", "/api/marketplace", "id"),
+        ("cofounder-shape", "/api/cofounder/matches", "userId"),
+    ]
+    for name, path, key in specs:
+        c = Case(role=role, name=name, method="GET", path=path, expected=200)
+        try:
+            res = await client.get(f"{BASE}{path}", headers=hdr(token))
+            c.status = res.status_code
+            if res.status_code != 200:
+                c.ok = False
+                c.note = (res.text or "")[:80]
+                out.append(c)
+                continue
+            items = res.json()
+            if not isinstance(items, list):
+                c.ok = False
+                c.note = "not a list"
+            elif not items:
+                c.ok = True
+            else:
+                bad = next((i for i in items if not i or not i.get(key)), None)
+                c.ok = bad is None
+                if bad is not None:
+                    c.note = f"missing {key}"
+            out.append(c)
+        except Exception as exc:
+            c.note = str(exc)[:80]
+            out.append(c)
+    return out
+
+
+async def book_first_available_slot(
+    client: httpx.AsyncClient,
+    token: str,
+    mentor_user_id: str,
+    dates: list[str],
+) -> Case:
+    """Book the first open mentor slot (idempotent across re-runs)."""
+    c = Case(
+        role="founder",
+        name="mentor-book",
+        method="POST",
+        path=f"/api/mentors/{mentor_user_id}/book",
+        expected=200,
+    )
+    for date in dates:
+        try:
+            res = await client.get(
+                f"{BASE}/api/mentors/{mentor_user_id}/available-slots",
+                params={"date": date},
+                headers=hdr(token),
+            )
+            if res.status_code != 200:
+                continue
+            slots = res.json().get("slots") or []
+            if not slots:
+                continue
+            slot_label = slots[0].get("label") or slots[0].get("start")
+            if not slot_label:
+                continue
+            book = await client.post(
+                f"{BASE}/api/mentors/{mentor_user_id}/book",
+                headers=hdr(token),
+                json={
+                    "session_type": "video",
+                    "slot": slot_label,
+                    "date": date,
+                    "context": "Need advice on scaling engineering team from 5 to 20.",
+                    "amount_inr": 2500,
+                },
+            )
+            c.status = book.status_code
+            c.ok = book.status_code == 200
+            if not c.ok:
+                c.note = (book.text or "")[:120]
+            return c
+        except Exception as exc:
+            c.note = str(exc)[:120]
+            return c
+    c.ok = False
+    c.note = "no open slots on candidate dates"
+    return c
+
+
 async def main() -> None:
     results: list[Case] = []
 
@@ -318,21 +415,11 @@ async def main() -> None:
                 )
             )
             results.append(
-                await run_case(
+                await book_first_available_slot(
                     client,
                     founder,
-                    "founder",
-                    "mentor-book",
-                    "POST",
-                    "/api/mentors/u5/book",
-                    200,
-                    {
-                        "session_type": "video",
-                        "slot": "2:00 PM",
-                        "date": "2026-07-15",
-                        "context": "Need advice on scaling engineering team from 5 to 20.",
-                        "amount_inr": 2500,
-                    },
+                    "u5",
+                    ["2026-07-15", "2026-07-16", "2026-07-17", "2026-08-01"],
                 )
             )
 
@@ -351,6 +438,11 @@ async def main() -> None:
             results.append(
                 await run_case(client, developer, "developer", "notifications-read-all", "PATCH", "/api/notifications/read-all", 204)
             )
+
+        # --- Domain payload shape checks (all logged-in roles) ---
+        for role_name, t in tokens.items():
+            if t:
+                results.extend(await validate_domain_shapes(client, t, role_name))
 
         # --- Registration OTP smoke (no auth) ---
         reg_email = f"func-{UNIQUE}@example.com"
@@ -371,7 +463,7 @@ async def main() -> None:
         mark = "yes" if r.ok else "NO"
         print(f"{r.role:<12} {r.name:<28} {r.method:<6} {st:<6} {mark}")
         if not r.ok and r.note:
-            print(f"             └─ {r.note}")
+            print(f"             -> {r.note}")
 
     print(f"\n{passed}/{len(results)} checks passed.")
     if failed:
