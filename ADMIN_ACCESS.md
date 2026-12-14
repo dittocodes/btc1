@@ -8,11 +8,17 @@ Admin routes are **not** linked from the public website. Use the dedicated login
 https://<your-domain>/admin/login
 ```
 
-Example (local):
+Examples:
 
-```
-http://localhost:8080/admin/login
-```
+| Where | Admin login URL |
+|--------|------------------|
+| **Local dev** | http://localhost:8080/admin/login |
+| **Production** | `https://<your-vercel-frontend>/admin/login` |
+
+**Do not** use the API host (`https://byc.bengaluruhealthcommunity.com/admin/login`). That server is FastAPI only; `/admin/login` exists on the **React app** (Vercel).
+
+- `API_PUBLIC_URL` → backend (e.g. `byc.bengaluruhealthcommunity.com`)
+- `FRONTEND_URL` in `backend/.env` → your **Vercel** domain (for CORS, emails, and redirects)
 
 After sign-in, you are redirected to `/app/admin`.
 

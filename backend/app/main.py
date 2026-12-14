@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from mangum import Mangum
@@ -39,6 +40,7 @@ app.add_middleware(
         "https://www.bengalurutechcommunity.com",
         "https://bengalurutechcommunity.in",
         "https://www.bengalurutechcommunity.in",
+        "https://byc.bengaluruhealthcommunity.com",
         "http://localhost:5173",
         "http://localhost:8080",
         "http://localhost:8081",
@@ -58,6 +60,32 @@ async def root():
         "message": "BTC Backend API",
         "status": "running",
     }
+
+
+def _frontend_redirect(path: str) -> RedirectResponse:
+    """Send browser-only SPA paths to the Vercel/static frontend (not this API host)."""
+    api_base = settings.API_PUBLIC_URL.rstrip("/")
+    front_base = settings.FRONTEND_URL.rstrip("/")
+    if not front_base or front_base == api_base:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "This URL is the API server only. Open admin login on your Vercel frontend, "
+                "e.g. https://<your-vercel-app>.vercel.app/admin/login — and set FRONTEND_URL "
+                "in backend .env to that host (not the API URL)."
+            ),
+        )
+    return RedirectResponse(f"{front_base}{path}")
+
+
+@app.get("/admin/login", include_in_schema=False)
+async def redirect_admin_login():
+    return _frontend_redirect("/admin/login")
+
+
+@app.get("/login", include_in_schema=False)
+async def redirect_public_login():
+    return _frontend_redirect("/login")
 
 
 @app.get("/health")

@@ -1,0 +1,82 @@
+# Manual production deploy: Vercel (frontend) + EC2 (backend).
+# Secrets: VERCEL_*, EC2_* — see DEPLOY.md
+
+name: deploy-production
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_backend:
+        description: Deploy backend to EC2
+        type: boolean
+        default: true
+      deploy_frontend:
+        description: Deploy frontend to Vercel
+        type: boolean
+        default: true
+
+# Tip: run backend\scripts\deploy.ps1 locally to commit + push before this workflow,
+# or rely on the commit already on the branch you dispatch from.
+
+jobs:
+  frontend:
+    if: ${{ inputs.deploy_frontend }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install and build
+        run: |
+          npm ci
+          npm run build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_DEMO_MODE: ${{ vars.VITE_DEMO_MODE || 'false' }}
+          VITE_OPEN_ACCESS: ${{ vars.VITE_OPEN_ACCESS || 'false' }}
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: "--prod"
+          working-directory: ./
+
+  backend:
+    if: ${{ inputs.deploy_backend }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package backend
+        working-directory: backend
+        run: |
+          tar -czf /tmp/btc-backend.tar.gz \
+            --exclude=./.venv --exclude=./venv --exclude=./tech \
+            --exclude=./__pycache__ --exclude=./**/__pycache__ \
+            --exclude=./.pytest_cache --exclude=./uploads \
+            --exclude=./.env --exclude=./.aws-ec2.env \
+            .
+      - name: Upload and restart on EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_REMOTE_DIR: ${{ secrets.EC2_REMOTE_DIR }}
+          EC2_SERVICE_NAME: ${{ secrets.EC2_SERVICE_NAME }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          install -m 600 /dev/stdin ~/.ssh/deploy_key <<<"$EC2_SSH_KEY"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new \
+            "${EC2_USER}@${EC2_HOST}" "mkdir -p '${EC2_REMOTE_DIR}'"
+          scp -i ~/.ssh/deploy_key /tmp/btc-backend.tar.gz \
+            "${EC2_USER}@${EC2_HOST}:/tmp/btc-backend.tar.gz"
+          ssh -i ~/.ssh/deploy_key "${EC2_USER}@${EC2_HOST}" bash -s <<EOF
+          set -e
+          cd '${EC2_REMOTE_DIR}'
+          tar -xzf /tmp/btc-backend.tar.gz
+          rm -f /tmp/btc-backend.tar.gz
+          if [ -x ./.venv/bin/pip ]; then ./.venv/bin/pip install -q -r requirements.txt; fi
+          sudo systemctl restart '${EC2_SERVICE_NAME:-btc.service}'
+          EOF

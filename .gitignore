@@ -33,3 +33,6 @@ backend/**/__pycache__/
 backend/.pytest_cache/
 backend/uploads/
 backend/scripts/seed_data.sql
+backend/.aws-ec2.env
+.vercel
+.vercel.env
